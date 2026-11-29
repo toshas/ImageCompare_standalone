@@ -14,7 +14,7 @@ install and no server; it reads only the folder you open, or the files published
 > Issues opened against this repository cannot be fixed here, because the code that produced the
 > file does not live here.
 
-Built from `087812b38abec34b679188277bcf10fb1736f7bc` — version `0.7.0`.
+Built from `f4cc10a5944eaab1b95be56b6f590c0c36cbec19` — version `0.7.0`.
 
 ## Use
 
