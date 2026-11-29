@@ -14,7 +14,7 @@ install and no server; it reads only the folder you open, or the files published
 > Issues opened against this repository cannot be fixed here, because the code that produced the
 > file does not live here.
 
-Built from `f4cc10a5944eaab1b95be56b6f590c0c36cbec19` — version `0.7.0`.
+Built from `f013742293f87fa1ab413b2f8fa7f7c79c870edf` — version `0.7.0`.
 
 ## Use
 
@@ -45,7 +45,7 @@ with the sharing script in [toshas/ImageCompare_vscode](https://github.com/tosha
 `.imagecompare` session:
 
 ```bash
-node scripts/share-comparison.mjs <folder | session.imagecompare> --out <dir> [--host claude-artifact|static] [--title <name>]
+node scripts/share-comparison.mjs <folder | session.imagecompare> --out <dir> [--host claude-artifact|static] [--title <name>] [--pack-images]
 ```
 
 It builds `image_compare.html` from that checkout and stages it unmodified but for its title, an `imagecompare.json` listing the

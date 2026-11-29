@@ -1074,6 +1074,23 @@ body.touch-ui #status-info { padding: 10px 4px; cursor: pointer; }
       }
     }
   }
+  function assertImagePacks(packs, files) {
+    const malformed = () => {
+      throw new Error('imagecompare.json: "imagePacks" must list packs, each a "file" and the listed "paths" it holds');
+    };
+    if (!Array.isArray(packs) || packs.length === 0) malformed();
+    const listed = new Set(files);
+    const held = /* @__PURE__ */ new Set();
+    for (const pack of packs) {
+      const { file, paths } = pack ?? {};
+      if (!Array.isArray(paths) || paths.length === 0) malformed();
+      assertRelativePaths([file]);
+      for (const p of paths) {
+        if (typeof p !== "string" || !listed.has(p) || held.has(p)) throw new Error(`imagecompare.json: "imagePacks" names ${JSON.stringify(p)}, which "files" does not list or another pack holds`);
+        held.add(p);
+      }
+    }
+  }
   function parsePublishedManifest(text) {
     let manifest;
     try {
@@ -1081,13 +1098,14 @@ body.touch-ui #status-info { padding: 10px 4px; cursor: pointer; }
     } catch {
       throw new Error("imagecompare.json: not valid JSON");
     }
-    const { files, host, thumbs } = manifest ?? {};
+    const { files, host, thumbs, imagePacks } = manifest ?? {};
     if (!Array.isArray(files) || files.length === 0) throw new Error('imagecompare.json: must list "files"');
     assertRelativePaths(files);
     if (host !== void 0 && !isHostRegimeName(host)) throw new Error(`imagecompare.json: unknown "host": ${JSON.stringify(host)}`);
     if (thumbs !== void 0 && (!Array.isArray(thumbs) || thumbs.length === 0)) throw new Error('imagecompare.json: "thumbs" must list files');
     if (thumbs !== void 0) assertRelativePaths(thumbs);
-    return { files, host: host ?? DEFAULT_HOST_REGIME, thumbs: thumbs ?? [] };
+    if (imagePacks !== void 0) assertImagePacks(imagePacks, files);
+    return { files, host: host ?? DEFAULT_HOST_REGIME, thumbs: thumbs ?? [], imagePacks: imagePacks ?? [] };
   }
   function createPublishedBackend(files, fetchFile) {
     return createFileListBackend(files.map((path) => ({
@@ -1280,19 +1298,23 @@ body.touch-ui #status-info { padding: 10px 4px; cursor: pointer; }
   function thumbnailMimeFor(name) {
     return name.toLowerCase().endsWith(".png") ? "image/png" : "image/jpeg";
   }
-  function parsePackedThumbs(text) {
+  function parsePack(text, format, acceptsMime, keepsEmpty = false) {
     const parsed = JSON.parse(text);
-    if (parsed?.format !== PACKED_THUMBS_FORMAT) throw new Error(`not an ${PACKED_THUMBS_FORMAT} file`);
+    if (parsed?.format !== format) throw new Error(`not an ${format} file`);
     const entries = parsed.entries;
     if (typeof entries !== "object" || entries === null || Array.isArray(entries)) throw new Error("no entries");
     const out = /* @__PURE__ */ new Map();
     for (const [path, entry] of Object.entries(entries)) {
       const e = entry;
-      if ((e?.mime === "image/png" || e?.mime === "image/jpeg") && typeof e.data === "string" && e.data.length > 0) {
-        out.set(path, { mime: e.mime, data: e.data });
+      const mime = e?.mime;
+      if (acceptsMime(mime) && typeof e?.data === "string" && (keepsEmpty || e.data.length > 0)) {
+        out.set(path, { mime, data: e.data });
       }
     }
     return out;
+  }
+  function parsePackedThumbs(text) {
+    return parsePack(text, PACKED_THUMBS_FORMAT, (mime) => mime === "image/png" || mime === "image/jpeg");
   }
   var PACKED_THUMBS_TIMEOUT_MS = 2e4;
   async function loadPackedThumbs(paths, fetchText, timeoutMs = PACKED_THUMBS_TIMEOUT_MS) {
@@ -1317,6 +1339,62 @@ body.touch-ui #status-info { padding: 10px 4px; cursor: pointer; }
     } catch {
       return null;
     }
+  }
+  function utf8Length(text) {
+    return new TextEncoder().encode(text).length;
+  }
+  var packHead = (format) => `{"format":${JSON.stringify(format)},"entries":{`;
+  var PACK_TAIL = "}}";
+
+  // src/imageMime.ts
+  var PASSTHROUGH_MIME = {
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".png": "image/png",
+    ".gif": "image/gif",
+    ".webp": "image/webp",
+    ".bmp": "image/bmp"
+  };
+  function passthroughMime(ext) {
+    return PASSTHROUGH_MIME[ext];
+  }
+
+  // standalone/packedImages.ts
+  var PACKED_IMAGES_FORMAT = "imagecompare-images-1";
+  var HEAD = packHead(PACKED_IMAGES_FORMAT);
+  var EMPTY_PACK_BYTES = utf8Length(HEAD) + utf8Length(PACK_TAIL);
+  function parseImagePack(text) {
+    return parsePack(text, PACKED_IMAGES_FORMAT, (mime) => typeof mime === "string", true);
+  }
+  function createImagePackReader(packs, fetchText, fetchFile) {
+    const packOf = /* @__PURE__ */ new Map();
+    for (const pack of packs) for (const path of pack.paths) packOf.set(path, pack.file);
+    const loads = /* @__PURE__ */ new Map();
+    const load = (file) => {
+      const known = loads.get(file);
+      if (known) return known;
+      const loading = fetchText(file).then((text) => {
+        const blobs = /* @__PURE__ */ new Map();
+        for (const [path, entry] of parseImagePack(text)) {
+          const bytes = entry.data === "" ? new Uint8Array(0) : decodePackedThumb(entry);
+          if (bytes) blobs.set(path, new Blob([bytes], { type: entry.mime }));
+        }
+        return blobs;
+      });
+      loads.set(file, loading);
+      loading.catch(() => loads.delete(file));
+      return loading;
+    };
+    return {
+      holds: (path) => packOf.has(path),
+      read: async (path) => {
+        const file = packOf.get(path);
+        if (file === void 0) return fetchFile(path);
+        const blob = (await load(file)).get(path);
+        if (!blob) throw new Error(`${path}: not in ${file}`);
+        return blob.arrayBuffer();
+      }
+    };
   }
 
   // src/types.ts
@@ -2050,19 +2128,6 @@ body.touch-ui #status-info { padding: 10px 4px; cursor: pointer; }
       }
     }
     return result;
-  }
-
-  // src/imageMime.ts
-  var PASSTHROUGH_MIME = {
-    ".jpg": "image/jpeg",
-    ".jpeg": "image/jpeg",
-    ".png": "image/png",
-    ".gif": "image/gif",
-    ".webp": "image/webp",
-    ".bmp": "image/bmp"
-  };
-  function passthroughMime(ext) {
-    return PASSTHROUGH_MIME[ext];
   }
 
   // src/wireFormat.ts
@@ -3643,7 +3708,8 @@ body.touch-ui #status-info { padding: 10px 4px; cursor: pointer; }
     const tuple = ctx.section === "image" ? s.scan.tuples[ctx.tupleIndex] : void 0;
     const img = tuple ? findImageForModality(tuple, modality) : void 0;
     const target = img ? img.uri.path : modalityPath(s, modality);
-    const text = s.published && (!img || s.isReadOnly(target)) ? publishedUrl(target.substring(s.basePath.length + 1)) : target;
+    const listedPath = target.substring(s.basePath.length + 1);
+    const text = s.published && (!img || s.isReadOnly(target) && !s.published.packed(listedPath)) ? publishedUrl(listedPath) : target;
     try {
       await copyText(text);
       postNotice({ kind: "pathCopied" });
@@ -4152,13 +4218,14 @@ body.touch-ui #status-info { padding: 10px 4px; cursor: pointer; }
       const manifest = parsePublishedManifest(await response.text());
       if (state) return;
       const thumbs = loadPackedThumbs(manifest.thumbs, async (path) => (await fetchPublishedResponse(path)).text());
-      const listed = createPublishedBackend(manifest.files, fetchPublishedFile);
+      const packs = createImagePackReader(manifest.imagePacks, async (path) => (await fetchPublishedResponse(path)).text(), fetchPublishedFile);
+      const listed = createPublishedBackend(manifest.files, packs.read);
       const namespace = viewerLayerNamespace(new URL("imagecompare.json", location.href).href);
       viewKey = `imagecompare-view\0${namespace}`;
       const listedPaths = new Set(manifest.files.map((file) => `${listed.rootPath}/${file}`));
       const root = await createViewerLayer(listed, listedPaths, indexedDbLayerStore(), namespace);
       if (state) return;
-      await openRoot(root, { capabilities: HOST_REGIMES[manifest.host].capabilities, thumbs });
+      await openRoot(root, { capabilities: HOST_REGIMES[manifest.host].capabilities, thumbs, packed: packs.holds });
     } catch (err) {
       showLandingError(err);
     }
