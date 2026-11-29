@@ -4644,79 +4644,6 @@ function displayOrderAfterInsert(order, w) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   matchDeletedFile: () => (/* binding */ matchDeletedFile),
-/* harmony export */   modalityInsertIndex: () => (/* binding */ modalityInsertIndex),
-/* harmony export */   naturalCompare: () => (/* binding */ naturalCompare),
-/* harmony export */   shiftIndexAfterRemoval: () => (/* binding */ shiftIndexAfterRemoval),
-/* harmony export */   tupleInsertIndex: () => (/* binding */ tupleInsertIndex)
-/* harmony export */ });
-/** Pure (vscode-free, unit-testable) helpers for the file-watching subsystem — see docs/file-watching.md. */
-/**
- * Rename disambiguation: index into `deleted` that the new file renames from, or -1 unless the
- * match is unambiguous. Rules and rationale: docs/file-watching.md ("Claiming a pending delete").
- */
-function matchDeletedFile(deleted, newDir, newFilename, isMultiTuple) {
-    const sameDir = deleted
-        .map((d, i) => ({ d, i }))
-        .filter((x) => x.d.dir === newDir);
-    if (sameDir.length === 1)
-        return sameDir[0].i;
-    if (sameDir.length > 1)
-        return -1;
-    if (isMultiTuple) {
-        const parentOf = (p) => p.substring(0, p.lastIndexOf('/'));
-        const newParent = parentOf(newDir);
-        const siblings = deleted
-            .map((d, i) => ({ d, i }))
-            .filter((x) => parentOf(x.d.dir) === newParent && x.d.filename === newFilename);
-        if (siblings.length === 1)
-            return siblings[0].i;
-    }
-    return -1;
-}
-/** New index after `removed` is spliced out: null if it was that element, else shifted down when after it. */
-function shiftIndexAfterRemoval(index, removed) {
-    if (index === removed)
-        return null;
-    return index > removed ? index - 1 : index;
-}
-/** The one natural-order comparator: scan-time row sort and watcher-time row insertion must agree (docs/file-watching.md: rows-insert-in-order). */
-function naturalCompare(a, b) {
-    return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
-}
-/** Insert position keeping rows natural-sorted by name: a crop lands right after its parent wherever the user is (docs/file-watching.md: rows-insert-in-order). */
-function tupleInsertIndex(existingNames, name) {
-    for (let i = 0; i < existingNames.length; i++) {
-        if (naturalCompare(name, existingNames[i]) < 0)
-            return i;
-    }
-    return existingNames.length;
-}
-/** Insert position for a new modality: the caller's slot when ranked in `callerOrder`, else alphabetical (docs/file-watching.md). */
-function modalityInsertIndex(existing, name, callerOrder) {
-    const rank = callerOrder ? callerOrder.indexOf(name) : -1;
-    if (rank !== -1 && callerOrder) {
-        for (let i = 0; i < existing.length; i++) {
-            const r = callerOrder.indexOf(existing[i]);
-            if (r === -1 || r > rank)
-                return i;
-        }
-        return existing.length;
-    }
-    for (let i = 0; i < existing.length; i++) {
-        if (name.localeCompare(existing[i]) < 0)
-            return i;
-    }
-    return existing.length;
-}
-
-
-/***/ }),
-/* 4 */
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   BLANK_THUMB: () => (/* binding */ BLANK_THUMB),
 /* harmony export */   ThumbUrlCache: () => (/* binding */ ThumbUrlCache),
 /* harmony export */   isObjectUrl: () => (/* binding */ isObjectUrl)
@@ -4787,7 +4714,7 @@ class ThumbUrlCache {
 
 
 /***/ }),
-/* 5 */
+/* 4 */
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 __webpack_require__.r(__webpack_exports__);
@@ -4887,7 +4814,7 @@ class ColumnReportGate {
 
 
 /***/ }),
-/* 6 */
+/* 5 */
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 __webpack_require__.r(__webpack_exports__);
@@ -4907,7 +4834,7 @@ function emptyNotice(input) {
 
 
 /***/ }),
-/* 7 */
+/* 6 */
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 __webpack_require__.r(__webpack_exports__);
@@ -4958,7 +4885,7 @@ function contextMenuHelpText(caps) {
 
 
 /***/ }),
-/* 8 */
+/* 7 */
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 __webpack_require__.r(__webpack_exports__);
@@ -5031,14 +4958,14 @@ window.addEventListener('resize', () => closeContextMenu());
 
 
 /***/ }),
-/* 9 */
+/* 8 */
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   buildNotice: () => (/* binding */ buildNotice)
 /* harmony export */ });
-/* harmony import */ var _contextMenuModel__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(7);
+/* harmony import */ var _contextMenuModel__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(6);
 /** Pure (no vscode, no DOM): what the user is told when an action finishes — one wording, one action rule, both products (docs/standalone.md: affordances-rendered-by-the-webview). */
 
 /** Wording plus the capability gate on the reveal action — the one place a notice is composed. */
@@ -5068,7 +4995,7 @@ function buildNotice(event, caps) {
 
 
 /***/ }),
-/* 10 */
+/* 9 */
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 __webpack_require__.r(__webpack_exports__);
@@ -5115,7 +5042,7 @@ function zoomFactor(deltaY, alt) {
 
 
 /***/ }),
-/* 11 */
+/* 10 */
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 __webpack_require__.r(__webpack_exports__);
@@ -5163,55 +5090,7 @@ function columnLeft(index, pitch, pad) {
 
 
 /***/ }),
-/* 12 */
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   dropSlot: () => (/* binding */ dropSlot),
-/* harmony export */   movedIndex: () => (/* binding */ movedIndex),
-/* harmony export */   slotShift: () => (/* binding */ slotShift)
-/* harmony export */ });
-/** Pure (no vscode, no DOM): what moving one pill does to every display index, where a lifted pill drops, and how far each other pill slides aside meanwhile (docs/pointer-input.md). */
-/** Where display index `k` lands when the item at `from` moves to `to`: the moved one lands at `to`, the ones between close up by one (docs/pointer-input.md: reorder-is-one-move). */
-function movedIndex(k, from, to) {
-    if (k === from)
-        return to;
-    if (from < k && k <= to)
-        return k - 1;
-    if (to <= k && k < from)
-        return k + 1;
-    return k;
-}
-/** First index in [lo, hi) whose value passes `pred`, for a predicate monotone over ascending `a`. */
-function firstWhere(a, lo, hi, pred) {
-    while (lo < hi) {
-        const m = (lo + hi) >> 1;
-        if (pred(a[m]))
-            hi = m;
-        else
-            lo = m + 1;
-    }
-    return lo;
-}
-/** The slot a pill lifted from `from` belongs in with its centre at `centre`, over every pill's resting midpoint `mids` (ascending); a neighbour is passed only strictly beyond its midpoint. */
-function dropSlot(mids, from, centre) {
-    const passedRight = firstWhere(mids, from + 1, mids.length, (m) => m >= centre) - (from + 1);
-    const passedLeft = from - firstWhere(mids, 0, from, (m) => m > centre);
-    return from + passedRight - passedLeft;
-}
-/** How far pill `j` (not the lifted one) slides while the pill from `from` hovers over slot `to`; `shift` is the lifted pill's width plus one gap. */
-function slotShift(j, from, to, shift) {
-    if (j > from && j <= to)
-        return -shift;
-    if (j < from && j >= to)
-        return shift;
-    return 0;
-}
-
-
-/***/ }),
-/* 13 */
+/* 11 */
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 __webpack_require__.r(__webpack_exports__);
@@ -5450,7 +5329,55 @@ function installPillDrag(rowEl, actions) {
 
 
 /***/ }),
-/* 14 */
+/* 12 */
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   dropSlot: () => (/* binding */ dropSlot),
+/* harmony export */   movedIndex: () => (/* binding */ movedIndex),
+/* harmony export */   slotShift: () => (/* binding */ slotShift)
+/* harmony export */ });
+/** Pure (no vscode, no DOM): what moving one pill does to every display index, where a lifted pill drops, and how far each other pill slides aside meanwhile (docs/pointer-input.md). */
+/** Where display index `k` lands when the item at `from` moves to `to`: the moved one lands at `to`, the ones between close up by one (docs/pointer-input.md: reorder-is-one-move). */
+function movedIndex(k, from, to) {
+    if (k === from)
+        return to;
+    if (from < k && k <= to)
+        return k - 1;
+    if (to <= k && k < from)
+        return k + 1;
+    return k;
+}
+/** First index in [lo, hi) whose value passes `pred`, for a predicate monotone over ascending `a`. */
+function firstWhere(a, lo, hi, pred) {
+    while (lo < hi) {
+        const m = (lo + hi) >> 1;
+        if (pred(a[m]))
+            hi = m;
+        else
+            lo = m + 1;
+    }
+    return lo;
+}
+/** The slot a pill lifted from `from` belongs in with its centre at `centre`, over every pill's resting midpoint `mids` (ascending); a neighbour is passed only strictly beyond its midpoint. */
+function dropSlot(mids, from, centre) {
+    const passedRight = firstWhere(mids, from + 1, mids.length, (m) => m >= centre) - (from + 1);
+    const passedLeft = from - firstWhere(mids, 0, from, (m) => m > centre);
+    return from + passedRight - passedLeft;
+}
+/** How far pill `j` (not the lifted one) slides while the pill from `from` hovers over slot `to`; `shift` is the lifted pill's width plus one gap. */
+function slotShift(j, from, to, shift) {
+    if (j > from && j <= to)
+        return -shift;
+    if (j < from && j >= to)
+        return shift;
+    return 0;
+}
+
+
+/***/ }),
+/* 13 */
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 __webpack_require__.r(__webpack_exports__);
@@ -5578,7 +5505,7 @@ function installTouchInput(viewerEl, stripEl, actions) {
 
 
 /***/ }),
-/* 15 */
+/* 14 */
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 __webpack_require__.r(__webpack_exports__);
@@ -5624,6 +5551,293 @@ function planRestore(saved, modalityNames, tupleNames) {
         panX: finite(v.panX, 0),
         panY: finite(v.panY, 0),
     };
+}
+
+
+/***/ }),
+/* 15 */
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   EMPTY_MODEL: () => (/* binding */ EMPTY_MODEL),
+/* harmony export */   asDisplay: () => (/* binding */ asDisplay),
+/* harmony export */   asOriginal: () => (/* binding */ asOriginal),
+/* harmony export */   asTuple: () => (/* binding */ asTuple),
+/* harmony export */   hiddenByDisplay: () => (/* binding */ hiddenByDisplay),
+/* harmony export */   hiddenToggled: () => (/* binding */ hiddenToggled),
+/* harmony export */   modalityAdded: () => (/* binding */ modalityAdded),
+/* harmony export */   modalityAt: () => (/* binding */ modalityAt),
+/* harmony export */   modalityMoved: () => (/* binding */ modalityMoved),
+/* harmony export */   modalityRemoved: () => (/* binding */ modalityRemoved),
+/* harmony export */   modelFromInit: () => (/* binding */ modelFromInit),
+/* harmony export */   reorderImagesForDisplay: () => (/* binding */ reorderImagesForDisplay),
+/* harmony export */   toDisplay: () => (/* binding */ toDisplay),
+/* harmony export */   toOriginal: () => (/* binding */ toOriginal),
+/* harmony export */   tupleAdded: () => (/* binding */ tupleAdded),
+/* harmony export */   tupleRemoved: () => (/* binding */ tupleRemoved),
+/* harmony export */   winnerAt: () => (/* binding */ winnerAt),
+/* harmony export */   winnerSet: () => (/* binding */ winnerSet),
+/* harmony export */   winnersReset: () => (/* binding */ winnersReset)
+/* harmony export */ });
+/* harmony import */ var _modalityVisibility__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(2);
+/* harmony import */ var _pillReorder__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(12);
+/* harmony import */ var _watcherLogic__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(16);
+/** Pure (no DOM, no vscode): the webview's comparison model and every structural change to it, each returning the new model and an index remap (docs/tuple-matching.md). */
+
+
+
+// Mint a brand at a real boundary (a wire value known to be original/display, or a fresh tuple/display position).
+const asOriginal = (n) => n;
+const asDisplay = (n) => n;
+const asTuple = (n) => n;
+// The only sanctioned conversions: the order is the one bridge (order[display] = original).
+function toOriginal(display, order) {
+    return order[display];
+}
+function toDisplay(original, order) {
+    return asDisplay(order.indexOf(original));
+}
+const MODALITY_COLORS = [
+    '#0f0', '#f60', '#0af', '#f0f', '#ff0', '#f44', '#4f4', '#44f'
+];
+const EMPTY_MODEL = { tuples: [], modalities: [], order: [], winners: new Map(), hidden: new Set() };
+const same = (x) => x;
+/** The model an `init` message describes: identity order, nothing hidden, the positional palette unless the host sent one colour per modality. */
+function modelFromInit(message) {
+    const colors = message.modalityColors && message.modalityColors.length === message.modalities.length
+        ? message.modalityColors
+        : message.modalities.map((_, i) => MODALITY_COLORS[i % MODALITY_COLORS.length]);
+    const winners = new Map();
+    for (const [tupleIdx, modalityIdx] of Object.entries(message.winners ?? {})) {
+        winners.set(asTuple(parseInt(tupleIdx, 10)), modalityIdx);
+    }
+    return {
+        tuples: message.tuples,
+        modalities: message.modalities.map((name, i) => ({ name, path: message.modalityPaths[i], color: colors[i] })),
+        order: message.modalities.map((_, i) => asOriginal(i)),
+        winners,
+        hidden: new Set(),
+    };
+}
+/** Carries the winners and the hidden set through `remap`, keeping their entry order. */
+function changed(m, next, remap) {
+    const winners = new Map();
+    for (const [t, o] of m.winners) {
+        const t2 = remap.tuple(t);
+        const o2 = remap.modality(o);
+        if (t2 !== null && o2 !== null)
+            winners.set(t2, o2);
+    }
+    // Original-index-keyed, so it shifts with the splice like everything else (docs/file-watching.md: reindex-in-lockstep).
+    const hidden = new Set();
+    for (const o of m.hidden) {
+        const o2 = remap.modality(o);
+        if (o2 !== null)
+            hidden.add(o2);
+    }
+    return { model: { ...next, winners, hidden }, remap };
+}
+/** A row inserted at `at`: every row at or after it moves down one. */
+function tupleAdded(m, at, tuple) {
+    const tuples = m.tuples.slice();
+    tuples.splice(at, 0, tuple);
+    const tupleMap = (t) => asTuple(t >= at ? t + 1 : t);
+    return changed(m, { tuples, modalities: m.modalities, order: m.order }, { tuple: tupleMap, modality: same, display: same });
+}
+/** The row at `at` removed: its winner goes, every later row moves up one. */
+function tupleRemoved(m, at) {
+    const tuples = m.tuples.slice();
+    tuples.splice(at, 1);
+    const tupleMap = (t) => (t === at ? null : asTuple(t > at ? t - 1 : t));
+    return changed(m, { tuples, modalities: m.modalities, order: m.order }, { tuple: tupleMap, modality: same, display: same });
+}
+/** A column inserted at original index `modalityIndex`, its colour and every other one taken from the wire's post-insert palette. */
+function modalityAdded(m, message) {
+    const w = message.modalityIndex;
+    // The user's arrangement survives the insert; the new column lands beside its original-order predecessor (docs/tuple-matching.md: rearrangement-survives-insert).
+    const inserted = (0,_modalityVisibility__WEBPACK_IMPORTED_MODULE_0__.displayOrderAfterInsert)(m.order, w);
+    const displayPos = inserted.displayPos;
+    const records = m.modalities.slice();
+    records.splice(w, 0, { name: message.modality, path: message.modalityPath, color: '' });
+    const tuples = m.tuples.map((tuple, t) => {
+        const images = tuple.images.slice();
+        // Empty name marks a missing slot, keeping webview tuples dense (docs/tuple-matching.md: sparse-vs-dense-tuples)
+        images.splice(w, 0, { name: '', modality: message.modality, tupleIndex: asTuple(t), modalityIndex: w });
+        return { ...tuple, images: images.map((img, i) => (i > w ? { ...img, modalityIndex: asOriginal(i) } : img)) };
+    });
+    return changed(m, {
+        tuples,
+        modalities: records.map((r, i) => ({ ...r, color: message.modalityColors[i] })),
+        order: inserted.order.map(asOriginal),
+    }, {
+        tuple: same,
+        modality: o => asOriginal(o >= w ? o + 1 : o),
+        // The arrangement is kept, so a display index shifts only at the insertion point.
+        display: d => asDisplay(d >= displayPos ? d + 1 : d),
+    });
+}
+/** The column at original index `removed` dropped; the rest of the order keeps its arrangement. */
+function modalityRemoved(m, removed) {
+    const removedName = m.modalities[removed]?.name;
+    const records = m.modalities.slice();
+    records.splice(removed, 1);
+    const tuples = m.tuples.map(tuple => ({
+        ...tuple,
+        images: tuple.images.filter(img => img.modality !== removedName).map((img, i) => ({ ...img, modalityIndex: asOriginal(i) })),
+    }));
+    const modality = (o) => {
+        const shifted = (0,_watcherLogic__WEBPACK_IMPORTED_MODULE_2__.shiftIndexAfterRemoval)(o, removed);
+        return shifted === null ? null : asOriginal(shifted);
+    };
+    // The user's arrangement survives the removal; the other columns close up around it (docs/tuple-matching.md: rearrangement-survives-removal).
+    const order = m.order.map(modality).filter((o) => o !== null);
+    return changed(m, { tuples, modalities: records, order }, {
+        tuple: same,
+        modality,
+        // A display index names a slot of the previous order; its column's new display position is where it lands.
+        display: d => {
+            const o = m.order[d];
+            const carried = o === undefined ? null : modality(o);
+            return carried === null ? null : toDisplay(carried, order);
+        },
+    });
+}
+/** The column at display `from` moved to `to`, the ones between closing up; null when the move is refused (docs/pointer-input.md: reorder-is-one-move). */
+function modalityMoved(m, from, to) {
+    if (to < 0 || to >= m.order.length || to === from)
+        return null;
+    const order = m.order.slice();
+    order.splice(to, 0, order.splice(from, 1)[0]);
+    // Winners and hidden are original-indexed, so only display indices move.
+    return changed(m, { tuples: m.tuples, modalities: m.modalities, order }, {
+        tuple: same,
+        modality: same,
+        display: d => asDisplay((0,_pillReorder__WEBPACK_IMPORTED_MODULE_1__.movedIndex)(d, from, to)),
+    });
+}
+/** Sets or clears a tuple's winner; an original index the order does not hold is ignored. */
+function winnerSet(m, t, o) {
+    if (o !== null && !m.order.includes(o))
+        return m;
+    const winners = new Map(m.winners);
+    if (o === null)
+        winners.delete(t);
+    else
+        winners.set(t, o);
+    return { ...m, winners };
+}
+/** Replaces every winner from the wire's record, dropping indices the order does not hold. */
+function winnersReset(m, record) {
+    const winners = new Map();
+    for (const [tupleIdx, o] of Object.entries(record)) {
+        if (m.order.includes(o))
+            winners.set(asTuple(parseInt(tupleIdx, 10)), o);
+    }
+    return { ...m, winners };
+}
+/** Hides a visible column or shows a hidden one. */
+function hiddenToggled(m, o) {
+    const hidden = new Set(m.hidden);
+    if (hidden.has(o))
+        hidden.delete(o);
+    else
+        hidden.add(o);
+    return { ...m, hidden };
+}
+/** The column shown at display position `d`. */
+function modalityAt(m, d) {
+    return m.modalities[m.order[d]];
+}
+/** A tuple's winner as a display index, -1 when its column is not in the order. */
+function winnerAt(m, t) {
+    const o = m.winners.get(t);
+    return o === undefined ? undefined : toDisplay(o, m.order);
+}
+function hiddenByDisplay(m) {
+    return m.order.map(o => m.hidden.has(o));
+}
+/** Permutes an original-ordered slot array into display order; a slot past its end is undefined. */
+function reorderImagesForDisplay(originalImages, order) {
+    const reordered = new Array(order.length);
+    for (let displayIdx = 0; displayIdx < order.length; displayIdx++) {
+        const originalIdx = order[displayIdx];
+        reordered[displayIdx] = originalIdx < originalImages.length ? originalImages[originalIdx] : undefined;
+    }
+    return reordered;
+}
+
+
+/***/ }),
+/* 16 */
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   matchDeletedFile: () => (/* binding */ matchDeletedFile),
+/* harmony export */   modalityInsertIndex: () => (/* binding */ modalityInsertIndex),
+/* harmony export */   naturalCompare: () => (/* binding */ naturalCompare),
+/* harmony export */   shiftIndexAfterRemoval: () => (/* binding */ shiftIndexAfterRemoval),
+/* harmony export */   tupleInsertIndex: () => (/* binding */ tupleInsertIndex)
+/* harmony export */ });
+/** Pure (vscode-free, unit-testable) helpers for the file-watching subsystem — see docs/file-watching.md. */
+/**
+ * Rename disambiguation: index into `deleted` that the new file renames from, or -1 unless the
+ * match is unambiguous. Rules and rationale: docs/file-watching.md ("Claiming a pending delete").
+ */
+function matchDeletedFile(deleted, newDir, newFilename, isMultiTuple) {
+    const sameDir = deleted
+        .map((d, i) => ({ d, i }))
+        .filter((x) => x.d.dir === newDir);
+    if (sameDir.length === 1)
+        return sameDir[0].i;
+    if (sameDir.length > 1)
+        return -1;
+    if (isMultiTuple) {
+        const parentOf = (p) => p.substring(0, p.lastIndexOf('/'));
+        const newParent = parentOf(newDir);
+        const siblings = deleted
+            .map((d, i) => ({ d, i }))
+            .filter((x) => parentOf(x.d.dir) === newParent && x.d.filename === newFilename);
+        if (siblings.length === 1)
+            return siblings[0].i;
+    }
+    return -1;
+}
+/** New index after `removed` is spliced out: null if it was that element, else shifted down when after it. */
+function shiftIndexAfterRemoval(index, removed) {
+    if (index === removed)
+        return null;
+    return index > removed ? index - 1 : index;
+}
+/** The one natural-order comparator: scan-time row sort and watcher-time row insertion must agree (docs/file-watching.md: rows-insert-in-order). */
+function naturalCompare(a, b) {
+    return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
+}
+/** Insert position keeping rows natural-sorted by name: a crop lands right after its parent wherever the user is (docs/file-watching.md: rows-insert-in-order). */
+function tupleInsertIndex(existingNames, name) {
+    for (let i = 0; i < existingNames.length; i++) {
+        if (naturalCompare(name, existingNames[i]) < 0)
+            return i;
+    }
+    return existingNames.length;
+}
+/** Insert position for a new modality: the caller's slot when ranked in `callerOrder`, else alphabetical (docs/file-watching.md). */
+function modalityInsertIndex(existing, name, callerOrder) {
+    const rank = callerOrder ? callerOrder.indexOf(name) : -1;
+    if (rank !== -1 && callerOrder) {
+        for (let i = 0; i < existing.length; i++) {
+            const r = callerOrder.indexOf(existing[i]);
+            if (r === -1 || r > rank)
+                return i;
+        }
+        return existing.length;
+    }
+    for (let i = 0; i < existing.length; i++) {
+        if (name.localeCompare(existing[i]) < 0)
+            return i;
+    }
+    return existing.length;
 }
 
 
@@ -5690,19 +5904,18 @@ var __webpack_exports__ = {};
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _crop__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(1);
 /* harmony import */ var _modalityVisibility__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(2);
-/* harmony import */ var _watcherLogic__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(3);
-/* harmony import */ var _thumbUrlCache__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(4);
-/* harmony import */ var _tupleLoadPlan__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(5);
-/* harmony import */ var _emptyNotice__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(6);
-/* harmony import */ var _contextMenuModel__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(7);
-/* harmony import */ var _contextMenu__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(8);
-/* harmony import */ var _noticeChannel__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(9);
-/* harmony import */ var _axisScroll__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(10);
-/* harmony import */ var _columnWindow__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(11);
-/* harmony import */ var _pillReorder__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(12);
-/* harmony import */ var _pillDrag__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(13);
-/* harmony import */ var _touchInput__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(14);
-/* harmony import */ var _viewState__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__(15);
+/* harmony import */ var _thumbUrlCache__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(3);
+/* harmony import */ var _tupleLoadPlan__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(4);
+/* harmony import */ var _emptyNotice__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(5);
+/* harmony import */ var _contextMenuModel__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(6);
+/* harmony import */ var _contextMenu__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(7);
+/* harmony import */ var _noticeChannel__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(8);
+/* harmony import */ var _axisScroll__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(9);
+/* harmony import */ var _columnWindow__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(10);
+/* harmony import */ var _pillDrag__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(11);
+/* harmony import */ var _touchInput__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(13);
+/* harmony import */ var _viewState__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(14);
+/* harmony import */ var _comparisonModel__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(15);
 /**
  * WebView main script for ImageCompare
  * Handles all UI rendering and user interactions
@@ -5721,22 +5934,7 @@ __webpack_require__.r(__webpack_exports__);
 
 
 
-
 const vscode = acquireVsCodeApi();
-const MODALITY_COLORS = [
-    '#0f0', '#f60', '#0af', '#f0f', '#ff0', '#f44', '#4f4', '#44f'
-];
-// Mint a brand at a real boundary (a wire value known to be original/display, or a fresh tuple/display position).
-const asOriginal = (n) => n;
-const asDisplay = (n) => n;
-const asTuple = (n) => n;
-// The only sanctioned conversions: modalityOrder is the one bridge (order[display] = original).
-function toOriginal(display, order) {
-    return order[display];
-}
-function toDisplay(original, order) {
-    return asDisplay(order.indexOf(original));
-}
 // DOM Elements
 const loadingEl = document.getElementById('loading');
 const viewerEl = document.getElementById('viewer');
@@ -5797,19 +5995,16 @@ const PLACEHOLDER_THUMB = (() => {
     return canvas.toDataURL();
 })();
 // State
-let tuples = [];
-let modalities = [];
-let modalityPaths = [];
-let modalityColors = [];
+let model = _comparisonModel__WEBPACK_IMPORTED_MODULE_13__.EMPTY_MODEL;
 let config = { thumbnailSize: 100, prefetchCount: 3, keepZoomOnTupleChange: false };
-let currentTupleIndex = asTuple(0);
-let currentModalityIndex = asDisplay(0);
-let previousModalityIndex = asDisplay(0);
+let currentTupleIndex = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asTuple)(0);
+let currentModalityIndex = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asDisplay)(0);
+let previousModalityIndex = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asDisplay)(0);
 let rootMissingPath = null; // the comparison's folder, once the host says it is gone (docs/file-watching.md: root-loss-reported-as-an-edge)
 let images = []; // Current tuple's loaded images (may have undefined slots)
 let loadedTuples = new Map();
 // "tupleIdx-modIdx" -> object url (or the ✕ placeholder data url): it owns every url a row shows (docs/loading-architecture.md: thumb-url-owned-by-cache).
-const thumbnailUrls = new _thumbUrlCache__WEBPACK_IMPORTED_MODULE_3__.ThumbUrlCache(url => URL.revokeObjectURL(url));
+const thumbnailUrls = new _thumbUrlCache__WEBPACK_IMPORTED_MODULE_2__.ThumbUrlCache(url => URL.revokeObjectURL(url));
 let zoom = 1;
 let panX = 0;
 let panY = 0;
@@ -5827,18 +6022,12 @@ function carouselOffsetPx() {
     return isMultiTupleMode && !touchUi ? CAROUSEL_WIDTH : 0;
 }
 let isMultiTupleMode = false;
-let modalityOrder = []; // maps display position -> original modality index
 let loadDebounceTimer = null; // debounce timer for loading full images
 let lastNavAt = 0; // timestamp of the previous tuple navigation (for leading-edge debounce)
 // Armed on arrival, cleared by the next navigation: siblings of a tuple scrolled past are never asked for (docs/loading-architecture.md: siblings-dwell-gated).
 let siblingDwellTimer = null;
 // Slots asked for and not yet answered, each with the rank it was asked at, so a repaint cannot re-ask but a promotion can (docs/loading-architecture.md: siblings-dwell-gated, request-rank-upgrades).
 const requestedSlots = new Map();
-// Winner voting state
-let winners = new Map(); // tupleIndex -> modalityIndex (display index)
-// Presentation only — nothing but pill styling, the menu label, and keyboard cycling reads this set (docs/session-files.md: hidden-is-presentation-only).
-let hiddenModalities = new Set();
-const hiddenByDisplay = () => modalityOrder.map(o => hiddenModalities.has(o));
 let votingEnabled = false;
 // Busy until the provider answers; safe only because it always does (docs/crop-and-pptx.md: export-always-answers).
 let pptxBusy = false;
@@ -5849,7 +6038,7 @@ function setPptxBusy(busy) {
 // Session-file labels are user-authored: show them in full, never truncated.
 let labelsExplicit = false;
 // What this host can serve. Capability, never identity: no branch here asks whether it is VS Code (docs/standalone.md: affordances-rendered-by-the-webview).
-let capabilities = _contextMenuModel__WEBPACK_IMPORTED_MODULE_6__.NO_HOST_CAPABILITIES;
+let capabilities = _contextMenuModel__WEBPACK_IMPORTED_MODULE_5__.NO_HOST_CAPABILITIES;
 // What Del removes here, stated by the host; an init that names none means a row, the shape every mode but the file list has (docs/session-files.md: mode-behaviour-is-a-table).
 let deleteUnit = 'tuple';
 // The Delete button's last applied read-only state, so a per-frame refresh touches the DOM only on a change.
@@ -5863,18 +6052,18 @@ if (typeof window !== 'undefined' && window.__ic_test_enabled) {
         getState: () => ({
             currentTupleIndex,
             currentModalityIndex,
-            currentTupleName: tuples[currentTupleIndex]?.name ?? null,
-            tupleCount: tuples.length,
-            modalityCount: modalities.length,
-            modalityOrder: modalityOrder.slice(),
-            modalityPaths: modalityPaths.slice(),
-            hiddenModalities: Array.from(hiddenModalities),
+            currentTupleName: model.tuples[currentTupleIndex]?.name ?? null,
+            tupleCount: model.tuples.length,
+            modalityCount: model.modalities.length,
+            modalityOrder: model.order.slice(),
+            modalityPaths: model.order.map(o => model.modalities[o].path),
+            hiddenModalities: Array.from(model.hidden),
             zoom,
             panX,
             panY,
             cropMode: _crop__WEBPACK_IMPORTED_MODULE_0__.cropMode,
             cropRect: _crop__WEBPACK_IMPORTED_MODULE_0__.cropRect ? { ..._crop__WEBPACK_IMPORTED_MODULE_0__.cropRect } : null,
-            winners: Array.from(winners.entries()),
+            winners: Array.from(model.winners, ([t, o]) => [t, (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.toDisplay)(o, model.order)]),
             votingEnabled,
             deleteUnit,
             pptxBusy,
@@ -5893,7 +6082,7 @@ let fpDragStartTop = 0;
 function updateStatus(name, info, tupleIndex) {
     let prefix = '';
     if (isMultiTupleMode && tupleIndex !== undefined) {
-        prefix = `[${tupleIndex + 1}/${tuples.length}] `;
+        prefix = `[${tupleIndex + 1}/${model.tuples.length}] `;
     }
     statusNameEl.textContent = prefix + name;
     statusInfoEl.textContent = info;
@@ -5909,7 +6098,7 @@ function init() {
 function setupEventListeners() {
     helpBtn.addEventListener('click', () => helpModalEl.classList.add('active'));
     closeHelpBtn.addEventListener('click', () => helpModalEl.classList.remove('active'));
-    (0,_pillDrag__WEBPACK_IMPORTED_MODULE_12__.installPillDrag)(modalitySelectorEl, {
+    (0,_pillDrag__WEBPACK_IMPORTED_MODULE_10__.installPillDrag)(modalitySelectorEl, {
         onStart: hidePillTooltip,
         // One moveModality, one rebuild; the row stays where the user left it (docs/pointer-input.md: drag-commits-once).
         onDrop: (from, to) => {
@@ -6006,24 +6195,22 @@ function setupEventListeners() {
         const tupleIndices = [];
         // Original space: the wire is always the original index (docs/tuple-matching.md: wire-index-is-original).
         const winnerModalityIndices = [];
-        for (let i = 0; i < tuples.length; i++) {
-            const t = asTuple(i);
-            if (winners.has(t)) {
+        for (let i = 0; i < model.tuples.length; i++) {
+            const t = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asTuple)(i);
+            if (model.winners.has(t)) {
                 tupleIndices.push(t);
-                // winners holds display indices; convert to original before sending.
-                const displayIdx = winners.get(t);
-                winnerModalityIndices.push(displayIdx === undefined ? null : (toOriginal(displayIdx, modalityOrder) ?? null));
+                winnerModalityIndices.push(model.winners.get(t) ?? null);
             }
         }
         if (tupleIndices.length === 0) {
             // No votes: export the whole view, null winner per tuple (docs/crop-and-pptx.md).
-            for (let i = 0; i < tuples.length; i++) {
-                tupleIndices.push(asTuple(i));
+            for (let i = 0; i < model.tuples.length; i++) {
+                tupleIndices.push((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asTuple)(i));
                 winnerModalityIndices.push(null);
             }
         }
         setPptxBusy(true);
-        vscode.postMessage({ type: 'exportPptx', tupleIndices, winnerModalityIndices, modalityOrder });
+        vscode.postMessage({ type: 'exportPptx', tupleIndices, winnerModalityIndices, modalityOrder: model.order });
     });
 }
 // Delete what Del removes here from disk (no confirmation, per user choice): the row, or the one image on screen.
@@ -6035,7 +6222,7 @@ function deleteCurrent() {
         vscode.postMessage({
             type: 'deleteImage',
             tupleIndex: currentTupleIndex,
-            modalityIndex: toOriginal(currentModalityIndex, modalityOrder),
+            modalityIndex: (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.toOriginal)(currentModalityIndex, model.order),
         });
         return;
     }
@@ -6051,11 +6238,11 @@ function applyDeleteUnitToAffordances() {
 }
 /** Whether what Del would remove holds a file the host flagged read-only: the image on screen, or any real file of the row. */
 function deleteTargetReadOnly() {
-    const tuple = tuples[currentTupleIndex];
+    const tuple = model.tuples[currentTupleIndex];
     if (!tuple)
         return false;
     if (deleteUnit === 'image')
-        return tuple.images[toOriginal(currentModalityIndex, modalityOrder)]?.readOnly === true;
+        return tuple.images[(0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.toOriginal)(currentModalityIndex, model.order)]?.readOnly === true;
     return tuple.images.some(img => img.name !== '' && img.readOnly === true);
 }
 /** Grey the Delete button while its target is read-only; re-run on navigation and every structural change (docs/standalone.md: published-originals-never-written). */
@@ -6192,63 +6379,34 @@ window.addEventListener('message', (event) => {
     }
 });
 function handleWinnerUpdated(message) {
-    if (message.modalityIndex === null) {
-        winners.delete(message.tupleIndex);
-    }
-    else {
-        // Original modality index -> display index (modalityOrder[displayIdx] = originalIdx).
-        const displayIdx = toDisplay(message.modalityIndex, modalityOrder);
-        if (displayIdx !== -1) {
-            winners.set(message.tupleIndex, displayIdx);
-        }
-    }
+    model = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.winnerSet)(model, message.tupleIndex, message.modalityIndex);
     updateCarouselWinners();
     updateModalitySelector();
 }
 function handleWinnersReset(message) {
-    winners = new Map();
-    for (const [tupleIdx, originalModalityIdx] of Object.entries(message.winners)) {
-        const displayIdx = toDisplay(originalModalityIdx, modalityOrder);
-        if (displayIdx !== -1) {
-            winners.set(asTuple(parseInt(tupleIdx, 10)), displayIdx);
-        }
-    }
+    model = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.winnersReset)(model, message.winners);
     updateCarouselWinners();
     updateModalitySelector();
 }
 function handleInit(message) {
     // Absent/empty version renders nothing: the :empty CSS rule hides the footer entirely.
     helpVersionEl.textContent = message.version ? `ImageCompare v${message.version}` : '';
-    capabilities = message.capabilities ?? _contextMenuModel__WEBPACK_IMPORTED_MODULE_6__.NO_HOST_CAPABILITIES;
+    capabilities = message.capabilities ?? _contextMenuModel__WEBPACK_IMPORTED_MODULE_5__.NO_HOST_CAPABILITIES;
     deleteUnit = message.deleteUnit ?? 'tuple';
     applyCapabilitiesToHelp();
     applyDeleteUnitToAffordances();
     // Reset all state for new comparison
-    tuples = message.tuples;
-    modalities = message.modalities;
-    modalityPaths = message.modalityPaths;
+    model = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.modelFromInit)(message);
     labelsExplicit = message.labelsExplicit;
     config = message.config;
-    modalityColors = message.modalityColors && message.modalityColors.length === modalities.length
-        ? message.modalityColors.slice()
-        : modalities.map((_, i) => MODALITY_COLORS[i % MODALITY_COLORS.length]);
-    modalityOrder = modalities.map((_, i) => asOriginal(i)); // Initialize order: [0, 1, 2, ...]
     votingEnabled = message.votingEnabled;
     applyHostAffordances();
-    winners = new Map();
-    if (message.winners) {
-        for (const [tupleIdx, modalityIdx] of Object.entries(message.winners)) {
-            // order is identity here, so toDisplay is an identity remap; keep the conversion explicit.
-            winners.set(asTuple(parseInt(tupleIdx, 10)), toDisplay(modalityIdx, modalityOrder));
-        }
-    }
-    currentTupleIndex = asTuple(0);
-    currentModalityIndex = asDisplay(0);
-    previousModalityIndex = asDisplay(0);
+    currentTupleIndex = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asTuple)(0);
+    currentModalityIndex = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asDisplay)(0);
+    previousModalityIndex = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asDisplay)(0);
     images = [];
     loadedTuples.clear();
     thumbnailUrls.clear();
-    hiddenModalities.clear();
     rootMissingPath = null; // a fresh comparison inherits no previous root's verdict
     // Index-keyed and every index just changed identity; a stale bit would cost a slot its one retry.
     decodeRetried.clear();
@@ -6267,7 +6425,7 @@ function handleInit(message) {
     }
     canvasEl.classList.remove('preview');
     imageLoaderEl.classList.remove('active');
-    isMultiTupleMode = tuples.length > 1;
+    isMultiTupleMode = model.tuples.length > 1;
     // Open wide enough for every modality column at 30px, within a 40%-of-window budget.
     CAROUSEL_WIDTH = Math.max(220, Math.min(carouselFitWidth(30), Math.floor(window.innerWidth * 0.4)));
     updateCarouselThumbSize();
@@ -6278,7 +6436,7 @@ function handleInit(message) {
         fitStripToViewer();
     // Pills are created here once; loadTuple only updates them (rebuild per keystroke stalled the carousel).
     buildModalitySelector();
-    loadTuple(asTuple(0));
+    loadTuple((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asTuple)(0));
     loadingEl.classList.add('hidden');
     viewerEl.classList.add('active');
     infoEl.classList.remove('hidden');
@@ -6293,21 +6451,21 @@ function restoreView() {
         return;
     viewRestorePending = false;
     // Without the host's word the webview never touches its state (docs/standalone.md: view-kept-only-where-stated).
-    if (!capabilities.restoresView || !tuples.length || !modalities.length)
+    if (!capabilities.restoresView || !model.tuples.length || !model.modalities.length)
         return;
     const saved = vscode.getState();
     if (saved === undefined || saved === null)
         return;
     // Names in, indices out: nothing below sees the saved view itself (docs/standalone.md: view-restored-by-name).
-    const plan = (0,_viewState__WEBPACK_IMPORTED_MODULE_14__.planRestore)(saved, modalities, tuples.map(t => t.name));
+    const plan = (0,_viewState__WEBPACK_IMPORTED_MODULE_12__.planRestore)(saved, model.modalities.map(r => r.name), model.tuples.map(t => t.name));
     // Each slot through moveModality's remap, the row and the strip rebuilt once for the whole order.
-    if (plan.order.map((o, d) => moveModality(modalityOrder.indexOf(asOriginal(o)), d, false)).some(Boolean))
+    if (plan.order.map((o, d) => moveModality(model.order.indexOf((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asOriginal)(o)), d, false)).some(Boolean))
         rebuildAfterMove();
     for (const o of plan.hidden)
         runMenuAction('toggleHidden', { section: 'pill', tupleIndex: currentTupleIndex, modalityIndex: o });
-    const display = toDisplay(asOriginal(plan.modality), modalityOrder);
+    const display = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.toDisplay)((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asOriginal)(plan.modality), model.order);
     if (plan.tuple !== currentTupleIndex || display !== currentModalityIndex)
-        goToTupleAndModality(asTuple(plan.tuple), display);
+        goToTupleAndModality((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asTuple)(plan.tuple), display);
     zoom = plan.zoom;
     panX = plan.panX;
     panY = plan.panY;
@@ -6321,7 +6479,7 @@ function saveView() {
     // No write without the host's word, nor before the one read (docs/standalone.md: view-kept-only-where-stated).
     if (!capabilities.restoresView || viewRestorePending)
         return;
-    vscode.setState((0,_viewState__WEBPACK_IMPORTED_MODULE_14__.buildSavedView)(modalities, hiddenByDisplay(), tuples[currentTupleIndex]?.name ?? null, currentModalityIndex, zoom, panX, panY));
+    vscode.setState((0,_viewState__WEBPACK_IMPORTED_MODULE_12__.buildSavedView)(model.order.map(o => model.modalities[o].name), (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.hiddenByDisplay)(model), model.tuples[currentTupleIndex]?.name ?? null, currentModalityIndex, zoom, panX, panY));
 }
 /** Coalesces a burst of view changes (a pan, a drag) into one write within 250 ms of the first. */
 function scheduleViewSave() {
@@ -6360,7 +6518,7 @@ function handleThumbDecodeFailure(img) {
         return;
     }
     thumbRetried.add(key);
-    vscode.postMessage({ type: 'requestThumbnails', tupleIndices: [asTuple(parseInt(tuple, 10))] });
+    vscode.postMessage({ type: 'requestThumbnails', tupleIndices: [(0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asTuple)(parseInt(tuple, 10))] });
 }
 function handleThumbnailError(message) {
     console.warn(`Thumbnail unavailable for ${message.tupleIndex}-${message.modalityIndex}: ${message.error}`);
@@ -6391,7 +6549,7 @@ function handleImage(message) {
         // The decoded Image element holds the pixels; the URL is only needed until then.
         URL.revokeObjectURL(blobUrl);
         // Deferred callback: the tuple may have been deleted while this decoded.
-        const tuple = tuples[message.tupleIndex];
+        const tuple = model.tuples[message.tupleIndex];
         const imageInfo = tuple && tuple.images[message.modalityIndex];
         if (!imageInfo)
             return;
@@ -6412,7 +6570,7 @@ function handleImage(message) {
         tupleImages[message.modalityIndex] = loadedImage;
         loadedTuples.set(message.tupleIndex, tupleImages);
         if (message.tupleIndex === currentTupleIndex) {
-            images = reorderImagesForDisplay(tupleImages);
+            images = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.reorderImagesForDisplay)(tupleImages, model.order);
             render();
             const allLoaded = images.every(img => img !== undefined);
             if (allLoaded) {
@@ -6436,9 +6594,9 @@ function handleImage(message) {
         decodeRetried.add(key);
         // Re-derive the original priority: omitting `sibling` would promote a sibling's retry to VISIBLE.
         const onScreen = message.tupleIndex === currentTupleIndex &&
-            modalityOrder[currentModalityIndex] === message.modalityIndex;
+            model.order[currentModalityIndex] === message.modalityIndex;
         // forceReload is required: without it the retry is served the same cached, undecodable bytes.
-        requestSlot(asTuple(message.tupleIndex), asOriginal(message.modalityIndex), onScreen ? 'visible' : 'sibling', true);
+        requestSlot((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asTuple)(message.tupleIndex), (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asOriginal)(message.modalityIndex), onScreen ? 'visible' : 'sibling', true);
     };
     img.src = blobUrl;
 }
@@ -6446,7 +6604,7 @@ function handleImageError(message) {
     requestedSlots.delete(`${message.tupleIndex}-${message.modalityIndex}`);
     console.warn(`Image unavailable for ${message.tupleIndex}-${message.modalityIndex}: ${message.error}`);
     // Ignore if the tuple was removed while this was in flight.
-    if (message.tupleIndex >= tuples.length)
+    if (message.tupleIndex >= model.tuples.length)
         return;
     const tupleImages = loadedTuples.get(message.tupleIndex) || [];
     while (tupleImages.length <= message.modalityIndex) {
@@ -6455,7 +6613,7 @@ function handleImageError(message) {
     tupleImages[message.modalityIndex] = { missing: true };
     loadedTuples.set(message.tupleIndex, tupleImages);
     if (message.tupleIndex === currentTupleIndex) {
-        images = reorderImagesForDisplay(tupleImages);
+        images = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.reorderImagesForDisplay)(tupleImages, model.order);
         render();
         // A fully-loaded tuple (missing slots included) unblocks prefetch.
         const allLoaded = images.every(img => img !== undefined);
@@ -6505,12 +6663,12 @@ function handleFileDeleted(message) {
         thumb.classList.remove('placeholder');
     });
     if (message.tupleIndex === currentTupleIndex) {
-        images = tupleImages ? reorderImagesForDisplay(tupleImages) : [];
+        images = tupleImages ? (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.reorderImagesForDisplay)(tupleImages, model.order) : [];
         // If current modality was deleted, try to switch to another
         if (!images[currentModalityIndex] || images[currentModalityIndex].missing) {
             const availableIdx = images.findIndex(img => img && !img.missing);
             if (availableIdx >= 0) {
-                currentModalityIndex = asDisplay(availableIdx);
+                currentModalityIndex = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asDisplay)(availableIdx);
             }
         }
         render();
@@ -6518,7 +6676,7 @@ function handleFileDeleted(message) {
 }
 function handleFileRestored(message) {
     // Update the tuple's image info if provided (e.g. a new file was added to an existing tuple)
-    const tuple = tuples[message.tupleIndex];
+    const tuple = model.tuples[message.tupleIndex];
     if (message.imageInfo && tuple && tuple.images[message.modalityIndex]) {
         tuple.images[message.modalityIndex].name = message.imageInfo.name;
     }
@@ -6535,95 +6693,69 @@ function handleFileRestored(message) {
     }
     // If this is the current tuple, update display and request the restored image
     if (message.tupleIndex === currentTupleIndex) {
-        images = tupleImages ? reorderImagesForDisplay(tupleImages) : [];
+        images = tupleImages ? (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.reorderImagesForDisplay)(tupleImages, model.order) : [];
         render();
         // Request the image so it actually loads (instead of just showing spinner)
-        requestSlot(asTuple(message.tupleIndex), asOriginal(message.modalityIndex), 'visible');
+        requestSlot((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asTuple)(message.tupleIndex), (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asOriginal)(message.modalityIndex), 'visible');
     }
+}
+/** Adopts a structural change: the slot caches and the selection follow its remap. */
+function applyChange(change) {
+    const { remap } = change;
+    model = change.model;
+    // Re-index the caches instead of clearing them — a wholesale clear blanks every loaded thumbnail and prefetched neighbour on screen.
+    const shifted = new Map();
+    for (const [t, imgs] of loadedTuples) {
+        const t2 = remap.tuple(t);
+        if (t2 === null)
+            continue;
+        const slots = [];
+        imgs.forEach((img, o) => {
+            const o2 = remap.modality((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asOriginal)(o));
+            if (o2 !== null)
+                slots[o2] = img;
+        });
+        shifted.set(t2, slots);
+    }
+    loadedTuples = shifted;
+    // A slot the remap drops is nobody's, so the re-key revokes its url.
+    thumbnailUrls.rekey((t, o) => {
+        const t2 = remap.tuple((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asTuple)(t));
+        const o2 = remap.modality((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asOriginal)(o));
+        return t2 === null || o2 === null ? null : `${t2}-${o2}`;
+    });
+    // The viewed and peeked modalities are display indices of the old order; one whose column is gone falls back to the first.
+    currentModalityIndex = remap.display(currentModalityIndex) ?? (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asDisplay)(0);
+    previousModalityIndex = remap.display(previousModalityIndex) ?? (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asDisplay)(0);
 }
 function handleTupleDeleted(message) {
     // decodeRetried is index-keyed and a removal shifts every later index; clearing is cheaper than re-indexing.
     decodeRetried.clear();
     requestedSlots.clear(); // same index-shift reason: a stale mark would suppress the slot's re-request
-    tuples.splice(message.tupleIndex, 1);
-    loadedTuples.delete(message.tupleIndex);
-    const newLoadedTuples = new Map();
-    for (const [idx, imgs] of loadedTuples) {
-        if (idx > message.tupleIndex) {
-            newLoadedTuples.set(asTuple(idx - 1), imgs);
-        }
-        else {
-            newLoadedTuples.set(idx, imgs);
-        }
-    }
-    loadedTuples.clear();
-    for (const [idx, imgs] of newLoadedTuples) {
-        loadedTuples.set(idx, imgs);
-    }
-    // Re-index thumbnail urls (shift indices down); the removed row's are nobody's, so they are revoked.
-    thumbnailUrls.rekey((tIdx, mIdx) => tIdx === message.tupleIndex ? null : `${tIdx > message.tupleIndex ? tIdx - 1 : tIdx}-${mIdx}`);
-    const newWinners = new Map();
-    for (const [tIdx, mIdx] of winners) {
-        if (tIdx > message.tupleIndex) {
-            newWinners.set(asTuple(tIdx - 1), mIdx);
-        }
-        else if (tIdx < message.tupleIndex) {
-            newWinners.set(tIdx, mIdx);
-        }
-        // tIdx === message.tupleIndex: discard
-    }
-    winners.clear();
-    for (const [tIdx, mIdx] of newWinners) {
-        winners.set(tIdx, mIdx);
-    }
-    if (currentTupleIndex >= tuples.length) {
-        currentTupleIndex = asTuple(Math.max(0, tuples.length - 1));
+    applyChange((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.tupleRemoved)(model, message.tupleIndex));
+    if (currentTupleIndex >= model.tuples.length) {
+        currentTupleIndex = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asTuple)(Math.max(0, model.tuples.length - 1));
     }
     else if (currentTupleIndex > message.tupleIndex) {
         currentTupleIndex--;
     }
-    isMultiTupleMode = tuples.length > 1;
+    isMultiTupleMode = model.tuples.length > 1;
     buildCarousel();
     // Unconditional: at zero rows loadTuple raises the notice instead, and nothing else would (docs/loading-architecture.md: empty-comparison-is-terminal).
     loadTuple(currentTupleIndex);
 }
 function handleTupleAdded(message) {
     // A row arriving into an empty comparison becomes the view; nothing else re-aims it (docs/loading-architecture.md: empty-comparison-is-terminal).
-    const wasEmpty = tuples.length === 0;
+    const wasEmpty = model.tuples.length === 0;
     // decodeRetried is index-keyed and an insertion shifts every later index; clearing is cheaper than re-indexing.
     decodeRetried.clear();
     requestedSlots.clear(); // same index-shift reason: a stale mark would suppress the slot's re-request
-    tuples.splice(message.tupleIndex, 0, message.tuple);
-    const newLoadedTuples = new Map();
-    for (const [idx, imgs] of loadedTuples) {
-        if (idx >= message.tupleIndex) {
-            newLoadedTuples.set(asTuple(idx + 1), imgs);
-        }
-        else {
-            newLoadedTuples.set(idx, imgs);
-        }
-    }
-    loadedTuples.clear();
-    for (const [idx, imgs] of newLoadedTuples) {
-        loadedTuples.set(idx, imgs);
-    }
-    // Re-index thumbnail urls (shift indices up); nothing is dropped, so nothing is revoked.
-    thumbnailUrls.rekey((tIdx, mIdx) => `${tIdx >= message.tupleIndex ? tIdx + 1 : tIdx}-${mIdx}`);
-    const newWinners = new Map();
-    for (const [tIdx, mIdx] of winners) {
-        if (tIdx >= message.tupleIndex) {
-            newWinners.set(asTuple(tIdx + 1), mIdx);
-        }
-        else {
-            newWinners.set(tIdx, mIdx);
-        }
-    }
-    winners = newWinners;
+    applyChange((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.tupleAdded)(model, message.tupleIndex, message.tuple));
     // The >= guard mirrors the extension side (docs/file-watching.md: mutation-never-strands-view).
     if (currentTupleIndex >= message.tupleIndex) {
         currentTupleIndex++;
     }
-    isMultiTupleMode = tuples.length > 1;
+    isMultiTupleMode = model.tuples.length > 1;
     if (isMultiTupleMode) {
         updateCarouselThumbSize();
         buildCarousel();
@@ -6632,52 +6764,14 @@ function handleTupleAdded(message) {
     vscode.postMessage({ type: 'requestThumbnails', tupleIndices: [message.tupleIndex] });
     // The increment above aimed past the only row there is; the returning content takes the view.
     if (wasEmpty) {
-        currentTupleIndex = asTuple(0);
+        currentTupleIndex = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asTuple)(0);
         loadTuple(currentTupleIndex);
     }
 }
 function handleModalityAdded(message) {
     // A column arriving into a comparison with none becomes the view, as a row does (docs/loading-architecture.md: empty-comparison-is-terminal).
-    const hadNoColumns = modalities.length === 0;
-    // The user's arrangement survives the insert; the new column lands beside its original-order predecessor (docs/tuple-matching.md: rearrangement-survives-insert).
-    const inserted = (0,_modalityVisibility__WEBPACK_IMPORTED_MODULE_1__.displayOrderAfterInsert)(modalityOrder, message.modalityIndex);
-    const displayPos = inserted.displayPos;
-    modalities.splice(displayPos, 0, message.modality);
-    modalityPaths.splice(displayPos, 0, message.modalityPath);
-    // message.modalityColors is original-order over the post-insert set; permute into the preserved display order.
-    modalityColors = inserted.order.map(o => message.modalityColors[o]);
-    // winners hold display indices: the arrangement is preserved, so only slots at/after the insertion point shift.
-    const shiftedWinners = new Map();
-    for (const [tIdx, displayIdx] of winners) {
-        shiftedWinners.set(tIdx, asDisplay(displayIdx >= displayPos ? displayIdx + 1 : displayIdx));
-    }
-    winners = shiftedWinners;
-    // Original-index-keyed, so it shifts with the splice like everything else (docs/file-watching.md: reindex-in-lockstep).
-    hiddenModalities = new Set([...hiddenModalities].map(o => asOriginal(o >= message.modalityIndex ? o + 1 : o)));
-    modalityOrder = inserted.order.map(o => asOriginal(o));
-    // Focus stays where the user is; only its display index may shift.
-    currentModalityIndex = asDisplay(currentModalityIndex >= displayPos ? currentModalityIndex + 1 : currentModalityIndex);
-    previousModalityIndex = asDisplay(previousModalityIndex >= displayPos ? previousModalityIndex + 1 : previousModalityIndex);
-    for (let t = 0; t < tuples.length; t++) {
-        const tuple = tuples[t];
-        const placeholder = {
-            name: '', // Empty name marks a missing slot, keeping webview tuples dense (docs/tuple-matching.md: sparse-vs-dense-tuples)
-            modality: message.modality,
-            tupleIndex: asTuple(t),
-            modalityIndex: message.modalityIndex
-        };
-        tuple.images.splice(message.modalityIndex, 0, placeholder);
-        for (let i = message.modalityIndex + 1; i < tuple.images.length; i++) {
-            tuple.images[i].modalityIndex = asOriginal(i);
-        }
-    }
-    // Re-index the caches instead of clearing them, like the tuple handlers do — a wholesale clear blanks every loaded thumbnail and prefetched neighbour on screen.
-    for (const [idx, imgs] of loadedTuples) {
-        const shifted = [];
-        imgs.forEach((img, i) => { shifted[i >= message.modalityIndex ? i + 1 : i] = img; });
-        loadedTuples.set(idx, shifted);
-    }
-    thumbnailUrls.rekey((tIdx, mIdx) => `${tIdx}-${mIdx >= message.modalityIndex ? mIdx + 1 : mIdx}`);
+    const hadNoColumns = model.modalities.length === 0;
+    applyChange((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.modalityAdded)(model, message));
     images = [];
     // Index-keyed and every modality index just shifted; a stale bit would cost a slot its one retry.
     decodeRetried.clear();
@@ -6690,76 +6784,19 @@ function handleModalityAdded(message) {
     // Re-request every row: existing cells repaint in place from the extension's memory cache; only the new column generates.
     vscode.postMessage({
         type: 'requestThumbnails',
-        tupleIndices: Array.from({ length: tuples.length }, (_, i) => i)
+        tupleIndices: Array.from({ length: model.tuples.length }, (_, i) => i)
     });
     // The shift above aimed past the only column there is; the returning content takes the view.
     if (hadNoColumns) {
-        currentModalityIndex = asDisplay(0);
-        previousModalityIndex = asDisplay(0);
+        currentModalityIndex = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asDisplay)(0);
+        previousModalityIndex = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asDisplay)(0);
     }
     // The re-indexed cache serves every old slot; loadTuple requests only the new column's (docs/file-watching.md: mutation-never-strands-view).
     loadTuple(currentTupleIndex);
 }
 function handleModalityRemoved(message) {
-    // Un-permute before splicing a wire index, and carry display-space state before the reset below (docs/tuple-matching.md: unpermute-before-splice).
-    const prevOrder = modalityOrder;
-    modalities = restoreOriginalOrder(modalities, prevOrder);
-    modalityColors = restoreOriginalOrder(modalityColors, prevOrder);
-    modalityPaths = restoreOriginalOrder(modalityPaths, prevOrder);
-    const removedModality = modalities[message.modalityIndex];
-    modalities.splice(message.modalityIndex, 1);
-    modalityColors.splice(message.modalityIndex, 1);
-    modalityPaths.splice(message.modalityIndex, 1);
-    // Old display index -> new index; drop the removed modality, shift later ones down (new space is identity).
-    const carryIndex = (displayIdx) => {
-        const originalIdx = prevOrder[displayIdx];
-        if (originalIdx === undefined || originalIdx === message.modalityIndex)
-            return -1;
-        return originalIdx > message.modalityIndex ? originalIdx - 1 : originalIdx;
-    };
-    const shiftedWinners = new Map();
-    for (const [tIdx, displayIdx] of winners) {
-        const carried = carryIndex(displayIdx);
-        if (carried >= 0)
-            shiftedWinners.set(tIdx, asDisplay(carried));
-    }
-    winners = shiftedWinners;
-    // Original-index-keyed, so it shifts with the splice like everything else (docs/file-watching.md: reindex-in-lockstep).
-    const shiftedHidden = new Set();
-    for (const o of hiddenModalities) {
-        const sh = (0,_watcherLogic__WEBPACK_IMPORTED_MODULE_2__.shiftIndexAfterRemoval)(o, message.modalityIndex);
-        if (sh !== null)
-            shiftedHidden.add(asOriginal(sh));
-    }
-    hiddenModalities = shiftedHidden;
-    // Reset modalityOrder to default [0, 1, 2, ...] - the arrays above are back in original order
-    modalityOrder = modalities.map((_, i) => asOriginal(i));
-    // The viewed/peeked modalities are display indices in the old order; carry them into the new space.
-    currentModalityIndex = asDisplay(Math.max(0, carryIndex(currentModalityIndex)));
-    previousModalityIndex = asDisplay(Math.max(0, carryIndex(previousModalityIndex)));
-    if (currentModalityIndex >= modalities.length) {
-        currentModalityIndex = asDisplay(Math.max(0, modalities.length - 1));
-    }
-    if (previousModalityIndex >= modalities.length) {
-        previousModalityIndex = asDisplay(Math.max(0, modalities.length - 1));
-    }
-    for (const tuple of tuples) {
-        tuple.images = tuple.images.filter(img => img.modality !== removedModality);
-        tuple.images.forEach((img, i) => {
-            img.modalityIndex = asOriginal(i);
-        });
-    }
-    // Re-index the caches instead of clearing them, like the tuple handlers do — a wholesale clear blanks every loaded thumbnail and prefetched neighbour on screen.
-    for (const [idx, imgs] of loadedTuples) {
-        const shifted = [];
-        imgs.forEach((img, i) => {
-            if (i !== message.modalityIndex)
-                shifted[i > message.modalityIndex ? i - 1 : i] = img;
-        });
-        loadedTuples.set(idx, shifted);
-    }
-    // The removed column's urls are nobody's, so the re-key revokes them.
-    thumbnailUrls.rekey((tIdx, mIdx) => mIdx === message.modalityIndex ? null : `${tIdx}-${mIdx > message.modalityIndex ? mIdx - 1 : mIdx}`);
+    // applyChange carries the current and previous modality through the removal's display remap (docs/tuple-matching.md: rearrangement-survives-removal).
+    applyChange((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.modalityRemoved)(model, message.modalityIndex));
     images = [];
     // Index-keyed and every later modality index just shifted; a stale bit would cost a slot its one retry.
     decodeRetried.clear();
@@ -6771,27 +6808,10 @@ function handleModalityRemoved(message) {
     }
     vscode.postMessage({
         type: 'requestThumbnails',
-        tupleIndices: Array.from({ length: tuples.length }, (_, i) => i)
+        tupleIndices: Array.from({ length: model.tuples.length }, (_, i) => i)
     });
     // Reload the current tuple so the removed column never strands the view (docs/file-watching.md: mutation-never-strands-view).
     loadTuple(currentTupleIndex);
-}
-// Inverse of the modalityOrder permutation for the label arrays: order[displayIdx] = originalIdx.
-function restoreOriginalOrder(displayArr, order) {
-    const original = new Array(order.length);
-    for (let displayIdx = 0; displayIdx < order.length; displayIdx++) {
-        original[order[displayIdx]] = displayArr[displayIdx];
-    }
-    return original;
-}
-function reorderImagesForDisplay(originalImages) {
-    const reordered = new Array(modalityOrder.length);
-    for (let displayIdx = 0; displayIdx < modalityOrder.length; displayIdx++) {
-        const originalIdx = modalityOrder[displayIdx];
-        // Handle out-of-bounds access (originalImages might be shorter than modalityOrder)
-        reordered[displayIdx] = originalIdx < originalImages.length ? originalImages[originalIdx] : undefined;
-    }
-    return reordered;
 }
 // Bounds the webview cache, which prefetch keeps pushing ±prefetchCount neighbours into.
 function evictDistantWebviewTuples() {
@@ -6816,7 +6836,7 @@ function scheduleRender() {
 function requestSlot(tupleIndex, modalityIndex, rank, forceReload = false) {
     const key = `${tupleIndex}-${modalityIndex}`;
     // A slot queued below the rank now needed must be re-asked; no host promotes a queued task (docs/loading-architecture.md: request-rank-upgrades).
-    if ((0,_tupleLoadPlan__WEBPACK_IMPORTED_MODULE_4__.rankCovers)(requestedSlots.get(key), rank) && !forceReload)
+    if ((0,_tupleLoadPlan__WEBPACK_IMPORTED_MODULE_3__.rankCovers)(requestedSlots.get(key), rank) && !forceReload)
         return;
     requestedSlots.set(key, rank);
     vscode.postMessage({
@@ -6832,7 +6852,7 @@ function loadTuple(index) {
     // Ahead of the range guard, which at zero rows returns before anything can raise the notice; also the single site that clears it (docs/loading-architecture.md: empty-comparison-is-terminal).
     if (applyEmptyNotice())
         return;
-    if (index < 0 || index >= tuples.length)
+    if (index < 0 || index >= model.tuples.length)
         return;
     // Only an actual tuple change resets the view — re-index paths reload the same tuple and must not.
     if (index !== currentTupleIndex && !config.keepZoomOnTupleChange) {
@@ -6845,7 +6865,7 @@ function loadTuple(index) {
     evictDistantWebviewTuples();
     // Reset to the target tuple's cache so no stale frame from the previous tuple can show.
     const cachedForIndex = loadedTuples.get(index);
-    images = cachedForIndex ? reorderImagesForDisplay(cachedForIndex) : new Array(modalityOrder.length).fill(undefined);
+    images = cachedForIndex ? (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.reorderImagesForDisplay)(cachedForIndex, model.order) : new Array(model.order.length).fill(undefined);
     // Tell the extension immediately, so it can cancel stale loads.
     vscode.postMessage({
         type: 'setCurrentTuple',
@@ -6877,7 +6897,7 @@ function loadTuple(index) {
     }
     const cachedSlots = loadedTuples.get(index);
     const allCached = !!cachedSlots &&
-        tuples[index].images.every((_, i) => cachedSlots[i] !== undefined);
+        model.tuples[index].images.every((_, i) => cachedSlots[i] !== undefined);
     if (allCached) {
         postTupleFullyLoaded(index);
         return;
@@ -6885,10 +6905,10 @@ function loadTuple(index) {
     // The arrival policy is pure and unit-pinned; this only posts what it returns (docs/loading-architecture.md: siblings-dwell-gated).
     const planFor = () => {
         const have = loadedTuples.get(index);
-        return (0,_tupleLoadPlan__WEBPACK_IMPORTED_MODULE_4__.tupleArrivalPlan)({
-            modalityOrder,
+        return (0,_tupleLoadPlan__WEBPACK_IMPORTED_MODULE_3__.tupleArrivalPlan)({
+            modalityOrder: model.order,
             currentDisplayIndex: currentModalityIndex,
-            isHidden: o => hiddenModalities.has(asOriginal(o)),
+            isHidden: o => model.hidden.has((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asOriginal)(o)),
             isCached: o => !!have && have[o] !== undefined
         });
     };
@@ -6896,17 +6916,17 @@ function loadTuple(index) {
         if (currentTupleIndex !== index)
             return;
         for (const r of requests)
-            requestSlot(index, asOriginal(r.modalityIndex), r.rank);
+            requestSlot(index, (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asOriginal)(r.modalityIndex), r.rank);
     };
     // Leading-edge, not trailing: an isolated navigation must not pay 150ms (docs/loading-architecture.md: debounce-leading-edge).
     const now = Date.now();
-    const rapid = now - lastNavAt < _tupleLoadPlan__WEBPACK_IMPORTED_MODULE_4__.LOAD_DEBOUNCE_MS;
+    const rapid = now - lastNavAt < _tupleLoadPlan__WEBPACK_IMPORTED_MODULE_3__.LOAD_DEBOUNCE_MS;
     lastNavAt = now;
     if (rapid) {
         loadDebounceTimer = window.setTimeout(() => {
             loadDebounceTimer = null;
             post(planFor().now);
-        }, _tupleLoadPlan__WEBPACK_IMPORTED_MODULE_4__.LOAD_DEBOUNCE_MS);
+        }, _tupleLoadPlan__WEBPACK_IMPORTED_MODULE_3__.LOAD_DEBOUNCE_MS);
     }
     else {
         post(planFor().now);
@@ -6914,7 +6934,7 @@ function loadTuple(index) {
     siblingDwellTimer = window.setTimeout(() => {
         siblingDwellTimer = null;
         post(planFor().afterDwell);
-    }, _tupleLoadPlan__WEBPACK_IMPORTED_MODULE_4__.LOAD_DEBOUNCE_MS);
+    }, _tupleLoadPlan__WEBPACK_IMPORTED_MODULE_3__.LOAD_DEBOUNCE_MS);
 }
 /** Carousel rows one screenful high — the radius the sweep's cross reaches to (docs/loading-architecture.md: sweep-cross-then-row-major). */
 function visibleCarouselRows() {
@@ -6927,28 +6947,28 @@ function visibleCarouselRows() {
 function postCurrentModality(displayModalityIndex) {
     vscode.postMessage({
         type: 'setCurrentModality',
-        modalityOrder: modalityOrder.slice(),
+        modalityOrder: model.order.slice(),
         currentDisplayIndex: displayModalityIndex,
-        hiddenModalities: Array.from(hiddenModalities),
+        hiddenModalities: Array.from(model.hidden),
         visibleRows: visibleCarouselRows()
     });
 }
 /** Every column report goes through this one gate, clicks and keys alike (docs/loading-architecture.md: picked-column-reports-itself). */
-const columnReport = new _tupleLoadPlan__WEBPACK_IMPORTED_MODULE_4__.ColumnReportGate({ setTimer: (run, ms) => window.setTimeout(run, ms), clearTimer: h => window.clearTimeout(h) }, d => postCurrentModality(asDisplay(d)));
+const columnReport = new _tupleLoadPlan__WEBPACK_IMPORTED_MODULE_3__.ColumnReportGate({ setTimer: (run, ms) => window.setTimeout(run, ms), clearTimer: h => window.clearTimeout(h) }, d => postCurrentModality((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asDisplay)(d)));
 /** Reports the tuple as loaded *and* the strip as displayed — prefetch scopes its wave to the column on screen (docs/loading-architecture.md: prefetch-scoped-to-the-visible-column), the sweep aims its cross at it (docs/loading-architecture.md: sweep-cross-then-row-major). */
 function postTupleFullyLoaded(tupleIndex) {
     vscode.postMessage({
         type: 'tupleFullyLoaded',
         tupleIndex,
-        modalityOrder: modalityOrder.slice(),
+        modalityOrder: model.order.slice(),
         currentDisplayIndex: currentModalityIndex,
-        hiddenModalities: Array.from(hiddenModalities),
+        hiddenModalities: Array.from(model.hidden),
         visibleRows: visibleCarouselRows()
     });
 }
 function showPreviewOrLoading(tupleIndex, displayModalityIndex) {
     // Thumbnails are keyed by original modality index, not display index.
-    const originalModIdx = modalityOrder[displayModalityIndex];
+    const originalModIdx = model.order[displayModalityIndex];
     const thumbnailKey = `${tupleIndex}-${originalModIdx}`;
     const thumbnailDataUrl = thumbnailUrls.get(thumbnailKey);
     if (thumbnailDataUrl) {
@@ -6971,7 +6991,7 @@ function showPreviewOrLoading(tupleIndex, displayModalityIndex) {
                 canvasEl.style.height = displayH + 'px';
                 const centerOffsetX = carouselOffset / 2;
                 canvasEl.style.transform = `translate(calc(-50% + ${panX + centerOffsetX}px), calc(-50% + ${panY}px))`;
-                const tuple = tuples[tupleIndex];
+                const tuple = model.tuples[tupleIndex];
                 updateStatus(`${tuple.name} | Loading...`, `Zoom: ${zoom.toFixed(1)}x`, tupleIndex);
             }
         };
@@ -6980,7 +7000,7 @@ function showPreviewOrLoading(tupleIndex, displayModalityIndex) {
     else {
         // No thumbnail yet — a drawn placeholder beats a blank white canvas.
         drawCanvasNotice('Loading...');
-        const modalityName = modalities[displayModalityIndex] || 'Image';
+        const modalityName = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.modalityAt)(model, displayModalityIndex)?.name || 'Image';
         updateStatus(`${modalityName}: Loading...`, `Zoom: ${zoom.toFixed(1)}x`, tupleIndex);
     }
     imageLoaderEl.classList.add('active');
@@ -6992,15 +7012,15 @@ const CAROUSEL_ROW_PAD = 6;
 // The tile gap, on both axes: rows are this much apart vertically, columns this much apart horizontally. Since columns are laid out by arithmetic it lives only here, and .carousel-row's height derives from it.
 const CAROUSEL_TILE_GAP = 2;
 // The tile-size floor, derived from the one pitch both pools are sized by so the three can never drift apart.
-const MIN_TILE_PX = _columnWindow__WEBPACK_IMPORTED_MODULE_10__.MIN_TILE_PITCH - CAROUSEL_TILE_GAP;
+const MIN_TILE_PX = _columnWindow__WEBPACK_IMPORTED_MODULE_9__.MIN_TILE_PITCH - CAROUSEL_TILE_GAP;
 // A finger-sized floor for the touch layout's strip; more columns than fit at it scroll sideways.
 const TOUCH_MIN_TILE_PX = 56;
 /** Carousel width that fits every modality column at perTile px (6px row padding each side, scrollbar gutter, 2px gaps). */
 function carouselFitWidth(perTile) {
-    return 2 * CAROUSEL_ROW_PAD + SCROLLBAR_GUTTER + modalities.length * perTile + (modalities.length - 1) * CAROUSEL_TILE_GAP;
+    return 2 * CAROUSEL_ROW_PAD + SCROLLBAR_GUTTER + model.modalities.length * perTile + (model.modalities.length - 1) * CAROUSEL_TILE_GAP;
 }
 function updateCarouselThumbSize(snapToDevicePixels = true) {
-    const numModalities = modalities.length;
+    const numModalities = model.modalities.length;
     const availableWidth = CAROUSEL_WIDTH - 2 * CAROUSEL_ROW_PAD - SCROLLBAR_GUTTER - (numModalities - 1) * CAROUSEL_TILE_GAP;
     // Fractional, not floored: integer steps made every tile snap visibly during a resize drag.
     CAROUSEL_THUMB_SIZE = availableWidth / numModalities;
@@ -7022,7 +7042,7 @@ function updateCarouselThumbSize(snapToDevicePixels = true) {
 let carouselDelegatesInstalled = false;
 function buildCarousel() {
     // An open menu's target is a slot, and every caller here re-indexes slots; a stale target copies or deletes the wrong file.
-    (0,_contextMenu__WEBPACK_IMPORTED_MODULE_7__.closeContextMenu)();
+    (0,_contextMenu__WEBPACK_IMPORTED_MODULE_6__.closeContextMenu)();
     carouselEl.innerHTML = '';
     carouselEl.style.width = CAROUSEL_WIDTH + 'px';
     carouselRowPool = [];
@@ -7030,7 +7050,7 @@ function buildCarousel() {
     carouselRowTopAt = [];
     carouselWallEl = null;
     carouselThumbEl = null;
-    if (!isMultiTupleMode || tuples.length <= 1) {
+    if (!isMultiTupleMode || model.tuples.length <= 1) {
         carouselEl.classList.remove('active');
         carouselResizeEl.classList.remove('active');
         viewerEl.classList.remove('has-carousel');
@@ -7041,7 +7061,7 @@ function buildCarousel() {
     carouselResizeEl.style.left = (CAROUSEL_WIDTH - 4) + 'px';
     viewerEl.classList.add('has-carousel');
     viewerEl.style.setProperty('--carousel-offset', carouselOffsetPx() + 'px');
-    carouselColPool = (0,_columnWindow__WEBPACK_IMPORTED_MODULE_10__.columnPoolSize)(CAROUSEL_WIDTH, modalityOrder.length);
+    carouselColPool = (0,_columnWindow__WEBPACK_IMPORTED_MODULE_9__.columnPoolSize)(CAROUSEL_WIDTH, model.order.length);
     // Virtual shell: an arithmetically sized wall plus the custom scrollbar; rows materialize in ensureVisibleCarouselRows.
     carouselWallEl = document.createElement('div');
     carouselWallEl.id = 'carousel-wall';
@@ -7075,11 +7095,10 @@ function updateCarouselSelection(centerOnCurrent = true) {
 function toggleWinner(tupleIndex, displayModalityIndex) {
     if (!votingEnabled)
         return;
-    const currentWinner = winners.get(tupleIndex);
     // The extension's modalities array is in original order, not display order.
-    const originalModalityIndex = modalityOrder[displayModalityIndex];
-    if (currentWinner === displayModalityIndex) {
-        winners.delete(tupleIndex);
+    const originalModalityIndex = model.order[displayModalityIndex];
+    if (model.winners.get(tupleIndex) === originalModalityIndex) {
+        model = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.winnerSet)(model, tupleIndex, null);
         vscode.postMessage({
             type: 'setWinner',
             tupleIndex,
@@ -7087,8 +7106,7 @@ function toggleWinner(tupleIndex, displayModalityIndex) {
         });
     }
     else {
-        // Store the display index locally, send the original to the extension.
-        winners.set(tupleIndex, displayModalityIndex);
+        model = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.winnerSet)(model, tupleIndex, originalModalityIndex);
         vscode.postMessage({
             type: 'setWinner',
             tupleIndex,
@@ -7126,7 +7144,7 @@ function carouselColumnPitch() {
 }
 // No phase-lock pad: it showed as a blank strip at the bottom, and its mod-based size sawtoothed during resize, bouncing the bottom clamp.
 function carouselContentHeight() {
-    return tuples.length * carouselRowHeight();
+    return model.tuples.length * carouselRowHeight();
 }
 function carouselMaxOffset() {
     return Math.max(0, carouselContentHeight() - carouselEl.clientHeight);
@@ -7173,9 +7191,9 @@ function ensureVisibleCarouselRows() {
     ensureColumnCapacity();
     const viewH = carouselEl.clientHeight;
     const first = Math.max(0, Math.floor(carouselOffset / rowH) - CAROUSEL_OVERSCAN);
-    const last = Math.min(tuples.length - 1, Math.floor((carouselOffset + viewH) / rowH) + CAROUSEL_OVERSCAN);
+    const last = Math.min(model.tuples.length - 1, Math.floor((carouselOffset + viewH) / rowH) + CAROUSEL_OVERSCAN);
     // Sized for the smallest possible row (MIN_TILE_PITCH), not the current one: a pool-size change remaps the whole ring (slot = j % pool) and rebinds every row — a visible hitch mid-resize (docs/loading-architecture.md: columns-virtualize-like-rows).
-    const needed = Math.min(tuples.length, Math.max(last - first + 1, Math.ceil(viewH / _columnWindow__WEBPACK_IMPORTED_MODULE_10__.MIN_TILE_PITCH) + 2 * CAROUSEL_OVERSCAN + 2));
+    const needed = Math.min(model.tuples.length, Math.max(last - first + 1, Math.ceil(viewH / _columnWindow__WEBPACK_IMPORTED_MODULE_9__.MIN_TILE_PITCH) + 2 * CAROUSEL_OVERSCAN + 2));
     while (carouselRowPool.length < needed) {
         const el = createCarouselRowShell();
         carouselRowPool.push(el);
@@ -7218,7 +7236,7 @@ let carouselColPool = 0;
  * the caller's own fill, and a rebind against a stale ring collides columns onto one slot.
  */
 function ensureColumnCapacity() {
-    const want = (0,_columnWindow__WEBPACK_IMPORTED_MODULE_10__.columnPoolSize)(CAROUSEL_WIDTH, modalityOrder.length);
+    const want = (0,_columnWindow__WEBPACK_IMPORTED_MODULE_9__.columnPoolSize)(CAROUSEL_WIDTH, model.order.length);
     if (want <= carouselColPool)
         return;
     carouselColPool = want;
@@ -7266,7 +7284,7 @@ function createCarouselRowShell() {
 }
 /** The column range on screen right now, in display indices. */
 function currentColumnWindow() {
-    return (0,_columnWindow__WEBPACK_IMPORTED_MODULE_10__.columnWindow)(carouselHScrollEl?.scrollLeft ?? 0, carouselHScrollEl?.clientWidth || CAROUSEL_WIDTH, carouselColumnPitch(), CAROUSEL_ROW_PAD, modalityOrder.length);
+    return (0,_columnWindow__WEBPACK_IMPORTED_MODULE_9__.columnWindow)(carouselHScrollEl?.scrollLeft ?? 0, carouselHScrollEl?.clientWidth || CAROUSEL_WIDTH, carouselColumnPitch(), CAROUSEL_ROW_PAD, model.order.length);
 }
 /**
  * The tile showing a slot, or null when no bound row is holding it. Ring-mapped, so this is an index
@@ -7280,7 +7298,7 @@ function carouselTileFor(tupleIndex, originalModalityIndex) {
     const rowSlot = tupleIndex % pool;
     if (carouselRowBound[rowSlot] !== tupleIndex)
         return null;
-    const displayIdx = modalityOrder.indexOf(asOriginal(originalModalityIndex));
+    const displayIdx = model.order.indexOf((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asOriginal)(originalModalityIndex));
     if (displayIdx < 0)
         return null;
     const parts = rowParts.get(carouselRowPool[rowSlot]);
@@ -7328,7 +7346,7 @@ function pumpCarouselImages() {
             if (displayIdx < 0)
                 continue;
             const img = parts.imgs[slot];
-            const url = thumbnailUrls.get(`${tupleIdx}-${modalityOrder[displayIdx]}`);
+            const url = thumbnailUrls.get(`${tupleIdx}-${model.order[displayIdx]}`);
             if (!url || img.getAttribute('src') === url)
                 continue;
             img.src = url;
@@ -7362,7 +7380,7 @@ function bindCarouselRow(el, tupleIdx, win) {
             parts.colBound[slot] = -1;
         }
     }
-    const winnerIdx = winners.get(asTuple(tupleIdx));
+    const winnerIdx = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.winnerAt)(model, (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asTuple)(tupleIdx));
     const pitch = carouselColumnPitch();
     for (let displayIdx = first; displayIdx <= last; displayIdx++) {
         // The ring mapping itself (docs/loading-architecture.md: columns-virtualize-like-rows).
@@ -7374,13 +7392,13 @@ function bindCarouselRow(el, tupleIdx, win) {
 function bindCarouselTile(parts, slot, displayIdx, tupleIdx, winnerIdx, pitch) {
     const container = parts.containers[slot];
     const img = parts.imgs[slot];
-    const originalIdx = modalityOrder[displayIdx];
+    const originalIdx = model.order[displayIdx];
     if (parts.colBound[slot] !== displayIdx) {
         container.style.display = '';
         img.dataset.displayIndex = String(displayIdx);
         parts.colBound[slot] = displayIdx;
     }
-    const left = (0,_columnWindow__WEBPACK_IMPORTED_MODULE_10__.columnLeft)(displayIdx, pitch, CAROUSEL_ROW_PAD);
+    const left = (0,_columnWindow__WEBPACK_IMPORTED_MODULE_9__.columnLeft)(displayIdx, pitch, CAROUSEL_ROW_PAD);
     if (parts.colLeftAt[slot] !== left) {
         container.style.left = `${left}px`;
         parts.colLeftAt[slot] = left;
@@ -7395,8 +7413,8 @@ function bindCarouselTile(parts, slot, displayIdx, tupleIdx, winnerIdx, pitch) {
     }
     else if (url && carouselFlying) {
         // Only a frame outrunning the eye gives up its images; the settle's filler catches these up (docs/loading-architecture.md: images-fill-progressively).
-        if (img.getAttribute('src') !== _thumbUrlCache__WEBPACK_IMPORTED_MODULE_3__.BLANK_THUMB)
-            img.src = _thumbUrlCache__WEBPACK_IMPORTED_MODULE_3__.BLANK_THUMB;
+        if (img.getAttribute('src') !== _thumbUrlCache__WEBPACK_IMPORTED_MODULE_2__.BLANK_THUMB)
+            img.src = _thumbUrlCache__WEBPACK_IMPORTED_MODULE_2__.BLANK_THUMB;
         img.classList.add('placeholder');
         img.classList.remove('missing');
     }
@@ -7407,8 +7425,8 @@ function bindCarouselTile(parts, slot, displayIdx, tupleIdx, winnerIdx, pitch) {
     }
     else {
         // Removing the src of a recycled tile leaves the browser's broken-image glyph (docs/loading-architecture.md: empty-tile-never-broken).
-        if (img.getAttribute('src') !== _thumbUrlCache__WEBPACK_IMPORTED_MODULE_3__.BLANK_THUMB)
-            img.src = _thumbUrlCache__WEBPACK_IMPORTED_MODULE_3__.BLANK_THUMB;
+        if (img.getAttribute('src') !== _thumbUrlCache__WEBPACK_IMPORTED_MODULE_2__.BLANK_THUMB)
+            img.src = _thumbUrlCache__WEBPACK_IMPORTED_MODULE_2__.BLANK_THUMB;
         img.classList.add('placeholder');
         img.classList.remove('missing');
     }
@@ -7441,11 +7459,11 @@ function handleCarouselClick(e) {
     const row = target.closest('.carousel-row');
     if (!row?.dataset.tupleIndex)
         return;
-    const tupleIdx = asTuple(parseInt(row.dataset.tupleIndex, 10));
+    const tupleIdx = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asTuple)(parseInt(row.dataset.tupleIndex, 10));
     const circle = target.closest('.winner-circle');
     if (circle) {
         const cImg = circle.parentElement?.querySelector('.carousel-thumb');
-        toggleWinner(tupleIdx, asDisplay(parseInt(cImg?.dataset.displayIndex ?? '0', 10)));
+        toggleWinner(tupleIdx, (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asDisplay)(parseInt(cImg?.dataset.displayIndex ?? '0', 10)));
         return;
     }
     const img = target.closest('.carousel-thumb');
@@ -7453,7 +7471,7 @@ function handleCarouselClick(e) {
         // Every materialized thumb is stamped at bind and buildCarousel() resets the pool on a column-count change, so this is total for what is on screen; a silent 0 here is the column-0 aim bug (docs/loading-architecture.md: picked-column-reports-itself).
         const clicked = parseInt(img.dataset.displayIndex ?? '', 10);
         if (Number.isInteger(clicked))
-            goToTupleAndModality(tupleIdx, asDisplay(clicked));
+            goToTupleAndModality(tupleIdx, (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asDisplay)(clicked));
         return;
     }
     if (tupleIdx !== currentTupleIndex)
@@ -7470,7 +7488,7 @@ function scrollCarouselToCurrentTuple() {
     if (rowH <= 0)
         return;
     // Virtual rows make the row top pure arithmetic; snapped to whole rows so a step moves the grid exactly one row or not at all (docs/loading-architecture.md: selection-centres-on-navigation).
-    applyCarouselOffset((0,_axisScroll__WEBPACK_IMPORTED_MODULE_9__.centreOffset)(currentTupleIndex * rowH, rowH, carouselEl.clientHeight, carouselContentHeight(), rowH));
+    applyCarouselOffset((0,_axisScroll__WEBPACK_IMPORTED_MODULE_8__.centreOffset)(currentTupleIndex * rowH, rowH, carouselEl.clientHeight, carouselContentHeight(), rowH));
 }
 /** The column axis of the same grid, under the same rule — `<-`/`->` used to leave the selected column off-screen entirely (docs/loading-architecture.md: selection-centres-on-navigation). */
 function scrollCarouselToCurrentColumn() {
@@ -7480,15 +7498,15 @@ function scrollCarouselToCurrentColumn() {
     if (pitch <= 0)
         return;
     // The same pitch and origin the column ring lays tiles out with; the two drifting apart is a silent mis-scroll (docs/loading-architecture.md: columns-virtualize-like-rows).
-    const start = (0,_columnWindow__WEBPACK_IMPORTED_MODULE_10__.columnLeft)(currentModalityIndex, pitch, CAROUSEL_ROW_PAD);
-    carouselHScrollEl.scrollLeft = (0,_axisScroll__WEBPACK_IMPORTED_MODULE_9__.centreOffset)(start, CAROUSEL_THUMB_SIZE, carouselHScrollEl.clientWidth, carouselHScrollEl.scrollWidth, pitch);
+    const start = (0,_columnWindow__WEBPACK_IMPORTED_MODULE_9__.columnLeft)(currentModalityIndex, pitch, CAROUSEL_ROW_PAD);
+    carouselHScrollEl.scrollLeft = (0,_axisScroll__WEBPACK_IMPORTED_MODULE_8__.centreOffset)(start, CAROUSEL_THUMB_SIZE, carouselHScrollEl.clientWidth, carouselHScrollEl.scrollWidth, pitch);
 }
 /** Same rule, third axis. Pills differ in width, so there is no pitch to snap to (docs/loading-architecture.md: selection-centres-on-navigation). */
 function scrollPillsToCurrentModality() {
     const pill = modalitySelectorEl.querySelector(`.modality-btn[data-display-index="${currentModalityIndex}"]`);
     if (!pill)
         return;
-    const left = (0,_axisScroll__WEBPACK_IMPORTED_MODULE_9__.centreOffset)(pill.offsetLeft, pill.offsetWidth, modalitySelectorEl.clientWidth, modalitySelectorEl.scrollWidth);
+    const left = (0,_axisScroll__WEBPACK_IMPORTED_MODULE_8__.centreOffset)(pill.offsetLeft, pill.offsetWidth, modalitySelectorEl.clientWidth, modalitySelectorEl.scrollWidth);
     // Navigation slides; the wheel path assigns scrollLeft directly and stays instant under the pointer.
     modalitySelectorEl.scrollTo({ left, behavior: 'smooth' });
 }
@@ -7544,7 +7562,7 @@ function showCopyToast(text) {
 }
 /** A host event, worded and capability-gated by the shared channel — never by the caller (docs/standalone.md: affordances-rendered-by-the-webview). */
 function showNotice(event) {
-    const notice = (0,_noticeChannel__WEBPACK_IMPORTED_MODULE_8__.buildNotice)(event, capabilities);
+    const notice = (0,_noticeChannel__WEBPACK_IMPORTED_MODULE_7__.buildNotice)(event, capabilities);
     renderToast(notice.text, notice.tone, notice.action);
 }
 function renderToast(text, tone, action) {
@@ -7573,7 +7591,7 @@ function hideToast() {
 }
 /** The help modal states what THIS host offers, from the same model that builds the menu, so it cannot promise a missing item. */
 function applyCapabilitiesToHelp() {
-    helpContextMenuItemsEl.textContent = (0,_contextMenuModel__WEBPACK_IMPORTED_MODULE_6__.contextMenuHelpText)(capabilities);
+    helpContextMenuItemsEl.textContent = (0,_contextMenuModel__WEBPACK_IMPORTED_MODULE_5__.contextMenuHelpText)(capabilities);
     helpRowSaveSessionEl.hidden = !capabilities.saveSessionAs;
 }
 // Truncates auto-derived directory names, which would otherwise blow out the status bar.
@@ -7585,19 +7603,20 @@ function pillLabel(name) {
 function buildModalitySelector() {
     // The hovered pill is about to be destroyed, and a removed element never gets mouseleave.
     hidePillTooltip();
-    (0,_contextMenu__WEBPACK_IMPORTED_MODULE_7__.closeContextMenu)();
+    (0,_contextMenu__WEBPACK_IMPORTED_MODULE_6__.closeContextMenu)();
     modalitySelectorEl.innerHTML = '';
-    // modalities/modalityColors/modalityPaths are already in display order after any reordering.
-    for (let displayIdx = 0; displayIdx < modalityOrder.length; displayIdx++) {
+    // Each pill shows the record its display position names.
+    for (let displayIdx = 0; displayIdx < model.order.length; displayIdx++) {
         const btn = document.createElement('button');
+        const record = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.modalityAt)(model, displayIdx);
         btn.className = 'modality-btn';
-        btn.textContent = pillLabel(modalities[displayIdx]);
-        btn.style.background = modalityColors[displayIdx];
+        btn.textContent = pillLabel(record.name);
+        btn.style.background = record.color;
         btn.dataset.displayIndex = String(displayIdx);
         btn.addEventListener('click', () => {
             if (currentModalityIndex !== displayIdx) {
                 previousModalityIndex = currentModalityIndex;
-                currentModalityIndex = asDisplay(displayIdx);
+                currentModalityIndex = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asDisplay)(displayIdx);
                 render();
                 centreOnCurrentModality();
                 columnReport.picked(currentModalityIndex);
@@ -7613,7 +7632,7 @@ modalitySelectorEl.addEventListener('mouseover', (e) => {
     if (!btn)
         return;
     const displayIdx = parseInt(btn.dataset.displayIndex || '0', 10);
-    showPillTooltip(modalityPaths[displayIdx], btn);
+    showPillTooltip((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.modalityAt)(model, displayIdx)?.path ?? '', btn);
 });
 modalitySelectorEl.addEventListener('mouseout', (e) => {
     const to = e.relatedTarget;
@@ -7625,11 +7644,11 @@ modalitySelectorEl.addEventListener('mouseout', (e) => {
 function contextTargetFor(target) {
     const pill = target?.closest?.('.modality-btn');
     if (pill) {
-        const original = modalityOrder[parseInt(pill.dataset.displayIndex || '0', 10)];
-        return { section: 'pill', tupleIndex: currentTupleIndex, modalityIndex: original, hidden: hiddenModalities.has(original) };
+        const original = model.order[parseInt(pill.dataset.displayIndex || '0', 10)];
+        return { section: 'pill', tupleIndex: currentTupleIndex, modalityIndex: original, hidden: model.hidden.has(original) };
     }
     if (target?.closest?.('#viewer')) {
-        return { section: 'image', tupleIndex: currentTupleIndex, modalityIndex: modalityOrder[currentModalityIndex] };
+        return { section: 'image', tupleIndex: currentTupleIndex, modalityIndex: model.order[currentModalityIndex] };
     }
     return null;
 }
@@ -7640,7 +7659,7 @@ document.addEventListener('contextmenu', (e) => {
         return;
     // Suppresses the host's own menu in both products: VS Code's webview skips a contextmenu it finds already default-prevented, and so does the browser.
     e.preventDefault();
-    (0,_contextMenu__WEBPACK_IMPORTED_MODULE_7__.openContextMenu)((0,_contextMenuModel__WEBPACK_IMPORTED_MODULE_6__.buildContextMenu)(target, capabilities), e.clientX, e.clientY, id => runMenuAction(id, target));
+    (0,_contextMenu__WEBPACK_IMPORTED_MODULE_6__.openContextMenu)((0,_contextMenuModel__WEBPACK_IMPORTED_MODULE_5__.buildContextMenu)(target, capabilities), e.clientX, e.clientY, id => runMenuAction(id, target));
 });
 /** Local items never reach the wire; the rest are the host's to serve. */
 function runMenuAction(action, target) {
@@ -7649,11 +7668,7 @@ function runMenuAction(action, target) {
             copyCurrentImage();
             break;
         case 'toggleHidden': {
-            const original = asOriginal(target.modalityIndex);
-            if (hiddenModalities.has(original))
-                hiddenModalities.delete(original);
-            else
-                hiddenModalities.add(original);
+            model = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.hiddenToggled)(model, (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asOriginal)(target.modalityIndex));
             updateModalitySelector();
             break;
         }
@@ -7664,9 +7679,10 @@ function runMenuAction(action, target) {
 function updateModalitySelector() {
     // Every view change repaints the pills — order, hide, tuple, modality, and render() on zoom and pan.
     scheduleViewSave();
-    const winCounts = new Array(modalities.length).fill(0);
+    const winCounts = new Array(model.modalities.length).fill(0);
     if (votingEnabled) {
-        for (const [_, modalityIdx] of winners) {
+        for (const o of model.winners.values()) {
+            const modalityIdx = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.toDisplay)(o, model.order);
             if (modalityIdx >= 0 && modalityIdx < winCounts.length) {
                 winCounts[modalityIdx]++;
             }
@@ -7676,8 +7692,8 @@ function updateModalitySelector() {
     buttons.forEach((btn) => {
         const displayIdx = parseInt(btn.dataset.displayIndex || '0', 10);
         // Re-read on every update because [ ] reordering changes which original modality this position shows.
-        const originalIdx = modalityOrder[displayIdx];
-        btn.classList.toggle('hidden-modality', hiddenModalities.has(originalIdx));
+        const originalIdx = model.order[displayIdx];
+        btn.classList.toggle('hidden-modality', model.hidden.has(originalIdx));
         if (displayIdx === currentModalityIndex) {
             btn.classList.add('active');
             btn.classList.remove('inactive');
@@ -7687,7 +7703,7 @@ function updateModalitySelector() {
             btn.classList.add('inactive');
         }
         // Written only when it changed: replacing the text node on every render repainted the pill mid-transition, which is what read as flicker (docs/loading-architecture.md: selection-centres-on-navigation).
-        const truncName = pillLabel(modalities[displayIdx]);
+        const truncName = pillLabel((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.modalityAt)(model, displayIdx).name);
         const label = votingEnabled && winCounts[displayIdx] > 0 ? `${truncName} (${winCounts[displayIdx]})` : truncName;
         if (btn.textContent !== label)
             btn.textContent = label;
@@ -7699,26 +7715,11 @@ function moveCurrentModality(direction) {
 }
 /** Move the modality at display `currentPos` to `newPos`, the ones between closing up; `[`/`]` and a pill drop both land here (docs/pointer-input.md: reorder-is-one-move). */
 function moveModality(currentPos, newPos, rebuild = true) {
-    if (newPos < 0 || newPos >= modalities.length || newPos === currentPos)
+    const change = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.modalityMoved)(model, currentPos, newPos);
+    if (!change)
         return false;
-    const move = (a) => { a.splice(newPos, 0, a.splice(currentPos, 1)[0]); };
-    const remap = (k) => asDisplay((0,_pillReorder__WEBPACK_IMPORTED_MODULE_11__.movedIndex)(k, currentPos, newPos));
-    move(modalities);
-    move(modalityColors);
-    // Move in paths so the pill tooltip stays attached to its modality
-    move(modalityPaths);
-    move(modalityOrder);
-    if (votingEnabled) {
-        const newWinners = new Map();
-        for (const [tupleIndex, winnerIdx] of winners) {
-            newWinners.set(tupleIndex, remap(winnerIdx));
-        }
-        winners = newWinners;
-    }
-    // Keep the Space-peek target attached to its modality across the move.
-    previousModalityIndex = remap(previousModalityIndex);
-    currentModalityIndex = remap(currentModalityIndex);
-    // render() re-derives `images` from the cache using the new modalityOrder.
+    applyChange(change);
+    // render() re-derives `images` from the cache using the new order.
     if (rebuild)
         rebuildAfterMove();
     return true;
@@ -7738,7 +7739,7 @@ function rebuildAfterMove() {
  * showing, and it is the only site that hides the canvas (docs/loading-architecture.md: empty-comparison-is-terminal).
  */
 function applyEmptyNotice() {
-    const notice = (0,_emptyNotice__WEBPACK_IMPORTED_MODULE_5__.emptyNotice)({ tupleCount: tuples.length, modalityCount: modalities.length, missingRootPath: rootMissingPath });
+    const notice = (0,_emptyNotice__WEBPACK_IMPORTED_MODULE_4__.emptyNotice)({ tupleCount: model.tuples.length, modalityCount: model.modalities.length, missingRootPath: rootMissingPath });
     emptyNoticeEl.classList.toggle('active', notice !== null);
     canvasEl.classList.toggle('hidden', notice !== null);
     if (!notice)
@@ -7762,8 +7763,8 @@ function render() {
     // Re-derive from the cache; module-level `images` holds a previous tuple's frames (docs/loading-architecture.md: render-from-loaded-tuples).
     const cached = loadedTuples.get(currentTupleIndex);
     images = cached && cached.length > 0
-        ? reorderImagesForDisplay(cached)
-        : new Array(modalityOrder.length).fill(undefined);
+        ? (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.reorderImagesForDisplay)(cached, model.order)
+        : new Array(model.order.length).fill(undefined);
     const currentImage = images[currentModalityIndex];
     // Updated even when showing a preview. No centering: render() is a paint path, and a re-center here would fight the user's scroll and override the resize anchor (docs/loading-architecture.md: selection-centres-on-navigation).
     updateModalitySelector();
@@ -7776,13 +7777,13 @@ function render() {
             drawCanvasNotice('Image not available');
             canvasEl.classList.remove('preview');
             imageLoaderEl.classList.remove('active');
-            const modalityName = modalities[currentModalityIndex] || 'Image';
+            const modalityName = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.modalityAt)(model, currentModalityIndex)?.name || 'Image';
             updateStatus(`${modalityName}: not available`, `Zoom: ${zoom.toFixed(1)}x`, currentTupleIndex);
         }
         else {
             showPreviewOrLoading(currentTupleIndex, currentModalityIndex);
             // A flip pays one VISIBLE load rather than a spinner nobody clears — before the dwell a first request, after it an upgrade of the tail's (docs/loading-architecture.md: siblings-dwell-gated, request-rank-upgrades).
-            const onScreenSlot = modalityOrder[currentModalityIndex];
+            const onScreenSlot = model.order[currentModalityIndex];
             if (loadDebounceTimer === null && onScreenSlot !== undefined)
                 requestSlot(currentTupleIndex, onScreenSlot, 'visible');
         }
@@ -7849,10 +7850,10 @@ function renderThumbnail(img, imgW, imgH, viewerW, viewerH, baseScale) {
 // Event handlers
 /** ←/→ and a sideways swipe. Cycling skips hidden pills; click and digit jump still reach them (docs/session-files.md: hidden-is-presentation-only). */
 function stepModality(dir) {
-    const target = (0,_modalityVisibility__WEBPACK_IMPORTED_MODULE_1__.nextVisibleModality)(currentModalityIndex, dir, hiddenByDisplay());
+    const target = (0,_modalityVisibility__WEBPACK_IMPORTED_MODULE_1__.nextVisibleModality)(currentModalityIndex, dir, (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.hiddenByDisplay)(model));
     if (target !== currentModalityIndex) {
         previousModalityIndex = currentModalityIndex;
-        currentModalityIndex = asDisplay(target);
+        currentModalityIndex = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asDisplay)(target);
         render();
         centreOnCurrentModality();
         columnReport.keyed(currentModalityIndex);
@@ -7902,17 +7903,17 @@ function setupTouch() {
         const off = carouselOffsetPx();
         return { x: x - rect.left - off - (rect.width - off) / 2, y: y - rect.top - rect.height / 2 };
     };
-    (0,_touchInput__WEBPACK_IMPORTED_MODULE_13__.installTouchInput)(viewerEl, carouselEl, {
+    (0,_touchInput__WEBPACK_IMPORTED_MODULE_11__.installTouchInput)(viewerEl, carouselEl, {
         stepModality,
         stepTuple: (dir) => {
             const next = currentTupleIndex + dir;
-            if (isMultiTupleMode && next >= 0 && next < tuples.length)
-                loadTuple(asTuple(next));
+            if (isMultiTupleMode && next >= 0 && next < model.tuples.length)
+                loadTuple((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asTuple)(next));
         },
         flipStart: () => {
             if (!images.length || previousModalityIndex === currentModalityIndex)
                 return;
-            if (hiddenModalities.has(modalityOrder[previousModalityIndex]))
+            if (model.hidden.has(model.order[previousModalityIndex]))
                 return;
             touchFlipped = true;
             swapWithPrevious();
@@ -7947,7 +7948,7 @@ function setupTouch() {
 }
 function handleKeyDown(e) {
     // Modal for keys, as the host menu it replaced was: Del behind an open menu is a permanent file delete.
-    if ((0,_contextMenu__WEBPACK_IMPORTED_MODULE_7__.isContextMenuOpen)())
+    if ((0,_contextMenu__WEBPACK_IMPORTED_MODULE_6__.isContextMenuOpen)())
         return;
     if (e.code === 'Escape' && helpModalEl.classList.contains('active')) {
         helpModalEl.classList.remove('active');
@@ -7999,7 +8000,7 @@ function handleKeyDown(e) {
         case 'Space':
             e.preventDefault();
             // A hidden flip *target* is skipped; flipping back to a hidden current the user clicked into still works (docs/session-files.md: hidden-is-presentation-only).
-            if (!spaceDown && !hiddenModalities.has(modalityOrder[previousModalityIndex])) {
+            if (!spaceDown && !model.hidden.has(model.order[previousModalityIndex])) {
                 spaceDown = true;
                 swapWithPrevious();
             }
@@ -8021,13 +8022,13 @@ function handleKeyDown(e) {
         case 'ArrowUp':
             e.preventDefault();
             if (isMultiTupleMode && currentTupleIndex > 0) {
-                loadTuple(asTuple(currentTupleIndex - 1));
+                loadTuple((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asTuple)(currentTupleIndex - 1));
             }
             break;
         case 'ArrowDown':
             e.preventDefault();
-            if (isMultiTupleMode && currentTupleIndex < tuples.length - 1) {
-                loadTuple(asTuple(currentTupleIndex + 1));
+            if (isMultiTupleMode && currentTupleIndex < model.tuples.length - 1) {
+                loadTuple((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asTuple)(currentTupleIndex + 1));
             }
             break;
         case 'Digit1':
@@ -8041,9 +8042,9 @@ function handleKeyDown(e) {
         case 'Digit9':
             e.preventDefault();
             const idx = parseInt(e.code.replace('Digit', ''), 10) - 1;
-            if (idx < modalities.length && idx !== currentModalityIndex) {
+            if (idx < model.modalities.length && idx !== currentModalityIndex) {
                 previousModalityIndex = currentModalityIndex;
-                currentModalityIndex = asDisplay(idx);
+                currentModalityIndex = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asDisplay)(idx);
                 render();
                 centreOnCurrentModality();
                 columnReport.keyed(currentModalityIndex);
@@ -8088,7 +8089,7 @@ function handleWheel(e) {
         return;
     }
     e.preventDefault();
-    const delta = (0,_axisScroll__WEBPACK_IMPORTED_MODULE_9__.zoomFactor)(e.deltaY, e.altKey);
+    const delta = (0,_axisScroll__WEBPACK_IMPORTED_MODULE_8__.zoomFactor)(e.deltaY, e.altKey);
     const newZoom = Math.max(0.1, Math.min(50, zoom * delta));
     const rect = viewerEl.getBoundingClientRect();
     const carouselOffset = carouselOffsetPx();
@@ -8181,13 +8182,13 @@ function handleCarouselWheel(e) {
     e.preventDefault();
     e.stopPropagation();
     // A line is a row and a page is a screenful, on both axes of this grid.
-    const px = (d) => (0,_axisScroll__WEBPACK_IMPORTED_MODULE_9__.wheelPixels)(d, e.deltaMode, carouselRowHeight(), carouselEl.clientHeight);
+    const px = (d) => (0,_axisScroll__WEBPACK_IMPORTED_MODULE_8__.wheelPixels)(d, e.deltaMode, carouselRowHeight(), carouselEl.clientHeight);
     // Sideways intent (trackpad deltaX or shift+wheel) pans the overflowing columns; otherwise scroll rows.
     if (carouselHScrollEl && (e.deltaX !== 0 || e.shiftKey)) {
-        carouselHScrollEl.scrollLeft += (0,_axisScroll__WEBPACK_IMPORTED_MODULE_9__.scrollStep)(px(e.deltaX !== 0 ? e.deltaX : e.deltaY), e.altKey);
+        carouselHScrollEl.scrollLeft += (0,_axisScroll__WEBPACK_IMPORTED_MODULE_8__.scrollStep)(px(e.deltaX !== 0 ? e.deltaX : e.deltaY), e.altKey);
         return;
     }
-    queueCarouselWheel((0,_axisScroll__WEBPACK_IMPORTED_MODULE_9__.scrollStep)(px(e.deltaY), e.altKey));
+    queueCarouselWheel((0,_axisScroll__WEBPACK_IMPORTED_MODULE_8__.scrollStep)(px(e.deltaY), e.altKey));
 }
 let pendingWheelDelta = 0;
 let wheelRaf = 0;
@@ -8218,8 +8219,8 @@ function handlePillWheel(e) {
         return;
     e.preventDefault();
     const raw = e.deltaX !== 0 ? e.deltaX : e.deltaY;
-    const px = (0,_axisScroll__WEBPACK_IMPORTED_MODULE_9__.wheelPixels)(raw, e.deltaMode, modalitySelectorEl.clientHeight, modalitySelectorEl.clientWidth);
-    modalitySelectorEl.scrollLeft += (0,_axisScroll__WEBPACK_IMPORTED_MODULE_9__.scrollStep)(px, e.altKey);
+    const px = (0,_axisScroll__WEBPACK_IMPORTED_MODULE_8__.wheelPixels)(raw, e.deltaMode, modalitySelectorEl.clientHeight, modalitySelectorEl.clientWidth);
+    modalitySelectorEl.scrollLeft += (0,_axisScroll__WEBPACK_IMPORTED_MODULE_8__.scrollStep)(px, e.altKey);
 }
 function setupCarouselThumbDrag(thumb) {
     thumb.addEventListener('mousedown', (e) => {
