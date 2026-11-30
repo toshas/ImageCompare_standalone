@@ -346,7 +346,7 @@ body {
 #modality-selector.pill-reordering { cursor: grabbing; }
 
 /* Native title= tooltips drop on re-render and never reappear without leaving the pill, so pills use this instead. */
-#pill-tooltip {
+#pill-tooltip, #name-tooltip {
   position: fixed;
   z-index: 200;
   display: none;
@@ -364,7 +364,7 @@ body {
   pointer-events: none;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
 }
-#pill-tooltip.visible { display: block; }
+#pill-tooltip.visible, #name-tooltip.visible { display: block; }
 #copy-toast {
   position: fixed;
   bottom: 24px;
@@ -713,6 +713,9 @@ body {
 /* The ▦ box exists only with a strip, keyed on the class main.ts sets beside #carousel.active, not on the :has pseudo-class, which Safari < 15.4 and Firefox < 121 lack; hidden, it takes no width and no #info gap. */
 #reorder-buttons, .touch-only { display: none; }
 body.touch-ui #viewer.has-carousel ~ #info #reorder-buttons { display: flex; }
+/* The copy button needs no strip: it shows in every touch comparison, a single-tuple one included. */
+#copy-btn { display: none; }
+body.touch-ui #copy-btn { display: flex; }
 body.touch-ui .touch-only { display: revert; }
 body.touch-ui #help-modal tr:not(.touch-only), body.touch-ui #help-modal h3:not(.touch-only) { display: none; }
 body.touch-ui #floating-panel, body.touch-ui #carousel-resize, body.touch-ui .winner-circle, body.touch-ui #pill-tooltip { display: none !important; }
@@ -723,6 +726,7 @@ body.touch-ui #carousel { background: var(--vscode-editor-background, #1e1e1e); 
 body.touch-ui #viewer, body.touch-ui #carousel, body.touch-ui #carousel-hscroll { touch-action: none; }
 body.touch-ui #info { gap: 8px; padding: 6px 8px; }
 body.touch-ui .reorder-btn, body.touch-ui #help-btn { width: 40px; height: 40px; font-size: 18px; }
+body.touch-ui #status-name { touch-action: none; }
 body.touch-ui .modality-btn { padding: 9px 12px; font-size: 14px; }
 body.touch-ui #status-info { padding: 10px 4px; cursor: pointer; }
 #viewer.strip-closed #carousel, #viewer.strip-closed #carousel-resize { display: none !important; }
@@ -774,12 +778,14 @@ body.touch-ui #status-info { padding: 10px 4px; cursor: pointer; }
     <div id="reorder-buttons">
       <button id="strip-btn" class="reorder-btn" title="Show or hide the film strip"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M0 0h4v4H0zM6 0h4v4H6zM12 0h4v4h-4zM0 6h4v4H0zM6 6h4v4H6zM12 6h4v4h-4zM0 12h4v4H0zM6 12h4v4H6zM12 12h4v4h-4z"/></svg></button>
     </div>
+    <button id="copy-btn" class="reorder-btn" title="Copy the image on screen"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5.25" y="5.25" width="9.5" height="9.5" rx="1.5"/><path d="M10.75 3.25v-0.5a1.5 1.5 0 0 0-1.5-1.5h-6.5a1.5 1.5 0 0 0-1.5 1.5v6.5a1.5 1.5 0 0 0 1.5 1.5h0.5"/></svg></button>
     <div id="modality-selector"></div>
     <span id="status"><span id="status-name">Loading...</span></span>
     <span id="status-info"></span>
     <button id="help-btn" title="Keyboard shortcuts">?</button>
   </div>
   <div id="pill-tooltip"></div>
+  <div id="name-tooltip"></div>
   <div id="copy-toast"></div>
   <div id="context-menu"></div>
 
@@ -796,6 +802,9 @@ body.touch-ui #status-info { padding: 10px 4px; cursor: pointer; }
         <tr class="touch-only"><td>Two-finger drag</td><td>Pan</td></tr>
         <tr class="touch-only"><td>▦</td><td>Show or hide the film strip; drag it to scroll, tap a tile to go there</td></tr>
         <tr class="touch-only"><td>Zoom readout</td><td>Reset zoom</td></tr>
+        <tr class="touch-only"><td>Copy button</td><td>Copy the image on screen</td></tr>
+        <tr class="touch-only"><td>Hold the file name</td><td>Show the whole name until you let go</td></tr>
+        <tr class="touch-only"><td>Pinch the pills</td><td>Show more or less of each folder name</td></tr>
         <tr><td>← →</td><td>Switch modality (skips hidden)</td></tr>
         <tr><td>↑ ↓</td><td>Previous/next tuple</td></tr>
         <tr><td>Space</td><td>Flip to previous modality (hold)</td></tr>
@@ -807,6 +816,7 @@ body.touch-ui #status-info { padding: 10px 4px; cursor: pointer; }
         <tr><td>Shift+Scroll</td><td>On the film strip: scroll the film strip sideways</td></tr>
         <tr><td>Scroll (pills)</td><td>On the modality row: scroll it sideways when it overflows</td></tr>
         <tr><td>Alt+Scroll</td><td>Anywhere above: 5× faster</td></tr>
+        <tr><td>Ctrl+Scroll (pills)</td><td>On the modality row: show more or less of each folder name</td></tr>
         <tr><td>Drag</td><td>Pan image</td></tr>
         <tr><td>Click</td><td>Film-strip tile: go to it; its corner circle: toggle winner</td></tr>
         <tr id="help-row-contextmenu"><td>Right-click</td><td>On the image or a pill: <span id="help-contextmenu-items"></span></td></tr>
@@ -5162,7 +5172,8 @@ function columnLeft(index, pitch, pad) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   installPillDrag: () => (/* binding */ installPillDrag)
+/* harmony export */   installPillDrag: () => (/* binding */ installPillDrag),
+/* harmony export */   relabelUnder: () => (/* binding */ relabelUnder)
 /* harmony export */ });
 /* harmony import */ var _pillReorder__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(12);
 
@@ -5184,12 +5195,32 @@ function restingSpan(el) {
     const ox = parseFloat(cs.transformOrigin);
     return { left: r.left - m.e - ox * (1 - m.a), width: r.width / m.a };
 }
+/** Runs `relabel`, then scrolls the row so the pill nearest client `x` is back under it. */
+function relabelUnder(rowEl, x, relabel) {
+    let anchor = null, gap = Infinity;
+    for (const el of Array.from(rowEl.querySelectorAll('.modality-btn'))) {
+        const r = el.getBoundingClientRect();
+        const off = x < r.left ? r.left - x : x > r.right ? x - r.right : 0;
+        if (off < gap) {
+            anchor = el;
+            gap = off;
+        }
+    }
+    const r0 = anchor?.getBoundingClientRect();
+    relabel();
+    if (anchor && r0 && r0.width > 0) {
+        const r1 = anchor.getBoundingClientRect();
+        rowEl.scrollLeft += r1.left + ((x - r0.left) / r0.width) * r1.width - x;
+    }
+}
 /** Installs the row's pointer gestures; the row is rebuilt only by `onDrop`, never here. */
 function installPillDrag(rowEl, actions) {
     let press = null;
     let drag = null;
     let swallowClick = false;
     let fling = 0;
+    let pinch = null;
+    const fingers = new Map();
     const stopFling = () => { if (fling)
         cancelAnimationFrame(fling); fling = 0; };
     const startFling = (v) => {
@@ -5308,12 +5339,38 @@ function installPillDrag(rowEl, actions) {
             el.style.transform = '';
         }
     };
+    const spread = (pz) => {
+        const a = fingers.get(pz.a), b = fingers.get(pz.b);
+        return { d: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)), x: (a.x + b.x) / 2 };
+    };
+    const pinchMove = (pz) => {
+        const { d, x } = spread(pz);
+        relabelUnder(rowEl, x, () => actions.onPinch(d / pz.d0));
+    };
     rowEl.addEventListener('pointerdown', (e) => {
-        if (drag || e.button !== 0)
+        // A lifted pill ignores a second finger and the drag goes on; a pinch ignores a third (docs/pointer-input.md: row-pinch-never-reorders).
+        if (drag || pinch || e.button !== 0)
             return;
         stopFling();
         const pill = e.target.closest?.('.modality-btn');
         const touch = e.pointerType === 'touch';
+        if (touch)
+            fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        // A second finger before the lift ends the press, hold and pan alike, and pinches; nothing it does lifts, moves or selects a pill (docs/pointer-input.md: row-pinch-never-reorders).
+        if (touch && press?.touch && actions.onPinch) {
+            clearTimeout(press.timer);
+            pinch = { a: press.id, b: e.pointerId, d0: 0 };
+            pinch.d0 = spread(pinch).d;
+            press = null;
+            for (const id of [pinch.a, pinch.b]) {
+                try {
+                    rowEl.setPointerCapture(id);
+                }
+                catch { /* the pointer may already be gone */ }
+            }
+            actions.onPinchStart?.();
+            return;
+        }
         if (!pill && !touch)
             return;
         const p = { id: e.pointerId, pill, x0: e.clientX, y0: e.clientY, touch, pen: e.pointerType === 'pen', timer: 0, panning: false, lastX: e.clientX, lastT: e.timeStamp, v: 0 };
@@ -5323,6 +5380,15 @@ function installPillDrag(rowEl, actions) {
         press = p;
     });
     rowEl.addEventListener('pointermove', (e) => {
+        const f = fingers.get(e.pointerId);
+        if (f) {
+            f.x = e.clientX;
+            f.y = e.clientY;
+        }
+        if (pinch && (e.pointerId === pinch.a || e.pointerId === pinch.b)) {
+            pinchMove(pinch);
+            return;
+        }
         if (drag && e.pointerId === drag.id) {
             drag.clientX = e.clientX;
             update();
@@ -5357,6 +5423,10 @@ function installPillDrag(rowEl, actions) {
     });
     // A drag or a pan ends here; only an untouched tap clicks, and for a finger or a pen the row clicks it itself (docs/pointer-input.md: drag-is-not-a-click, row-owns-touch).
     const release = (e, commit) => {
+        fingers.delete(e.pointerId);
+        // One finger up ends the pinch; the other then pans, taps and lifts nothing, as no press is left for it.
+        if (pinch && (e.pointerId === pinch.a || e.pointerId === pinch.b))
+            pinch = null;
         const p = press;
         if (p && e.pointerId === p.id) {
             clearTimeout(p.timer);
@@ -5449,9 +5519,10 @@ function slotShift(j, from, to, shift) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   installHold: () => (/* binding */ installHold),
 /* harmony export */   installTouchInput: () => (/* binding */ installTouchInput)
 /* harmony export */ });
-/** The touch layout's gestures on the image and the strip, plus its menu suppression; every gesture calls an action its key also calls (docs/pointer-input.md). */
+/** The touch layout's gestures on the image, the strip and the file name, plus its menu suppression; every image and strip gesture calls an action its key also calls (docs/pointer-input.md). */
 const SWIPE_PX = 40;
 const SLOP_PX = 10;
 const HOLD_MS = 350;
@@ -5569,10 +5640,98 @@ function installTouchInput(viewerEl, stripEl, actions) {
         drag = null;
     }, true);
 }
+/** Touch and hold on `el` (HOLD_MS within SLOP_PX) calls `show`, and the finger's lift or cancel calls `hide`; a tap or an early move shows nothing. */
+function installHold(el, show, hide) {
+    let held = null;
+    el.addEventListener('pointerdown', (e) => {
+        if (e.pointerType !== 'touch' || held)
+            return;
+        // Captured, so the lift reaches `el` wherever the finger ends.
+        try {
+            el.setPointerCapture(e.pointerId);
+        }
+        catch { /* the pointer may already be gone */ }
+        held = { id: e.pointerId, x: e.clientX, y: e.clientY, timer: window.setTimeout(show, HOLD_MS) };
+    });
+    el.addEventListener('pointermove', (e) => {
+        if (held && e.pointerId === held.id && Math.hypot(e.clientX - held.x, e.clientY - held.y) > SLOP_PX)
+            clearTimeout(held.timer);
+    });
+    const end = (e) => {
+        if (!held || e.pointerId !== held.id)
+            return;
+        clearTimeout(held.timer);
+        held = null;
+        hide();
+    };
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+    el.addEventListener('lostpointercapture', end);
+}
 
 
 /***/ }),
 /* 14 */
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   DEFAULT_LABEL_LIMIT: () => (/* binding */ DEFAULT_LABEL_LIMIT),
+/* harmony export */   pillLabel: () => (/* binding */ pillLabel),
+/* harmony export */   pinchedLimit: () => (/* binding */ pinchedLimit),
+/* harmony export */   wheeledLimit: () => (/* binding */ wheeledLimit)
+/* harmony export */ });
+/** How much of a modality's name its pill shows, and how a pinch or a Ctrl+wheel on the pill row changes that (docs/pointer-input.md, "How much of a name a pill shows"). */
+/** The limit a derived name starts at. */
+const DEFAULT_LABEL_LIMIT = 20;
+/** The smallest limit a pinch or a Ctrl+wheel reaches. */
+const MIN_LABEL_LIMIT = 6;
+/** The factor 100 px of Ctrl+wheel up multiplies the limit by. */
+const WHEEL_STEP = 1.15;
+/** A pill's text: a session label whole, a derived name over the rounded `limit` cut to one character less and an ellipsis (docs/pointer-input.md: session-labels-shown-in-full). */
+function pillLabel(name, limit, labelsExplicit) {
+    const shown = Math.round(limit);
+    if (labelsExplicit || name.length <= shown)
+        return name;
+    return name.slice(0, shown - 1) + '…';
+}
+/** The limit during a pinch: the limit at its start times the finger spread's ratio, unrounded, from MIN_LABEL_LIMIT up to the longest name. */
+function pinchedLimit(startLimit, scale, longest) {
+    return Math.max(MIN_LABEL_LIMIT, Math.min(longest, startLimit * scale));
+}
+/** The limit after a Ctrl+wheel of `deltaPx` pixels: wheel up (negative) shows more, WHEEL_STEP per 100 px, bounded as a pinch is. */
+function wheeledLimit(limit, deltaPx, longest) {
+    return pinchedLimit(limit, Math.pow(WHEEL_STEP, -deltaPx / 100), longest);
+}
+
+
+/***/ }),
+/* 15 */
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   copyCanvasNow: () => (/* binding */ copyCanvasNow),
+/* harmony export */   copySequence: () => (/* binding */ copySequence)
+/* harmony export */ });
+/** Copies a canvas to the clipboard as a PNG: the write starts before this returns and the encode follows as a promise, which WebKit needs inside a tap (docs/pointer-input.md: copy-writes-inside-the-tap). */
+function copyCanvasNow(canvas, clipboard, Item, isCurrent = () => true) {
+    // The PNG rejects if a newer copy started before its encode ended, so that image cannot reach the clipboard (docs/pointer-input.md: latest-copy-wins).
+    const png = new Promise((resolve, reject) => canvas.toBlob((b) => (!isCurrent() ? reject(new Error('Superseded by a newer copy')) : b ? resolve(b) : reject(new Error('PNG encode failed'))), 'image/png'));
+    return clipboard.write([new Item({ 'image/png': png })]);
+}
+/** Returns a starter of copies; each start returns a check that holds until the next start (docs/pointer-input.md: latest-copy-wins). */
+function copySequence() {
+    let latest = 0;
+    return () => {
+        const id = ++latest;
+        return () => id === latest;
+    };
+}
+
+
+/***/ }),
+/* 16 */
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 __webpack_require__.r(__webpack_exports__);
@@ -5622,7 +5781,7 @@ function planRestore(saved, modalityNames, tupleNames) {
 
 
 /***/ }),
-/* 15 */
+/* 17 */
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 __webpack_require__.r(__webpack_exports__);
@@ -5649,7 +5808,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var _modalityVisibility__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(2);
 /* harmony import */ var _pillReorder__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(12);
-/* harmony import */ var _watcherLogic__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(16);
+/* harmony import */ var _watcherLogic__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(18);
 /** Pure (no DOM, no vscode): the webview's comparison model and every structural change to it, each returning the new model and an index remap (docs/tuple-matching.md). */
 
 
@@ -5836,7 +5995,7 @@ function reorderImagesForDisplay(originalImages, order) {
 
 
 /***/ }),
-/* 16 */
+/* 18 */
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 __webpack_require__.r(__webpack_exports__);
@@ -5981,12 +6140,16 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _columnWindow__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(10);
 /* harmony import */ var _pillDrag__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(11);
 /* harmony import */ var _touchInput__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(13);
-/* harmony import */ var _viewState__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(14);
-/* harmony import */ var _comparisonModel__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(15);
+/* harmony import */ var _pillLabel__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(14);
+/* harmony import */ var _imageClipboard__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(15);
+/* harmony import */ var _viewState__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__(16);
+/* harmony import */ var _comparisonModel__WEBPACK_IMPORTED_MODULE_15__ = __webpack_require__(17);
 /**
  * WebView main script for ImageCompare
  * Handles all UI rendering and user interactions
  */
+
+
 
 
 
@@ -6014,6 +6177,7 @@ const statusInfoEl = document.getElementById('status-info');
 const modalitySelectorEl = document.getElementById('modality-selector');
 const pillTooltipEl = document.getElementById('pill-tooltip');
 const copyToastEl = document.getElementById('copy-toast');
+const nameTooltipEl = document.getElementById('name-tooltip');
 const floatingPanelEl = document.getElementById('floating-panel');
 const fpHeaderEl = document.getElementById('fp-header');
 const fpCollapseBtn = document.getElementById('fp-collapse-btn');
@@ -6037,6 +6201,7 @@ const helpRowSaveSessionEl = document.getElementById('help-row-savesession');
 const helpDeleteTextEl = document.getElementById('help-delete-text');
 const closeHelpBtn = document.getElementById('close-help-btn');
 const stripBtn = document.getElementById('strip-btn');
+const copyBtn = document.getElementById('copy-btn');
 const imageLoaderEl = document.getElementById('image-loader');
 const emptyNoticeEl = document.getElementById('empty-notice');
 const emptyNoticeTitleEl = document.getElementById('empty-notice-title');
@@ -6062,11 +6227,11 @@ const PLACEHOLDER_THUMB = (() => {
     return canvas.toDataURL();
 })();
 // State
-let model = _comparisonModel__WEBPACK_IMPORTED_MODULE_13__.EMPTY_MODEL;
+let model = _comparisonModel__WEBPACK_IMPORTED_MODULE_15__.EMPTY_MODEL;
 let config = { thumbnailSize: 100, prefetchCount: 3, keepZoomOnTupleChange: false };
-let currentTupleIndex = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asTuple)(0);
-let currentModalityIndex = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asDisplay)(0);
-let previousModalityIndex = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asDisplay)(0);
+let currentTupleIndex = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.asTuple)(0);
+let currentModalityIndex = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.asDisplay)(0);
+let previousModalityIndex = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.asDisplay)(0);
 let rootMissingPath = null; // the comparison's folder, once the host says it is gone (docs/file-watching.md: root-loss-reported-as-an-edge)
 let images = []; // Current tuple's loaded images (may have undefined slots)
 let loadedTuples = new Map();
@@ -6104,6 +6269,17 @@ function setPptxBusy(busy) {
 }
 // Session-file labels are user-authored: show them in full, never truncated.
 let labelsExplicit = false;
+// How much of a derived name a pill shows, kept unrounded; a row pinch or Ctrl+wheel changes it for the visit, nothing saves it.
+let labelLimit = _pillLabel__WEBPACK_IMPORTED_MODULE_12__.DEFAULT_LABEL_LIMIT;
+let pinchLimit0 = _pillLabel__WEBPACK_IMPORTED_MODULE_12__.DEFAULT_LABEL_LIMIT;
+const longestName = () => Math.max(...model.modalities.map((m) => m.name.length));
+/** Stores the unrounded limit; the row is repainted only when the rounded one changes. */
+function setLabelLimit(next) {
+    const shown = Math.round(labelLimit);
+    labelLimit = next;
+    if (Math.round(next) !== shown)
+        updateModalitySelector();
+}
 // What this host can serve. Capability, never identity: no branch here asks whether it is VS Code (docs/standalone.md: affordances-rendered-by-the-webview).
 let capabilities = _contextMenuModel__WEBPACK_IMPORTED_MODULE_5__.NO_HOST_CAPABILITIES;
 // What Del removes here, stated by the host; an init that names none means a row, the shape every mode but the file list has (docs/session-files.md: mode-behaviour-is-a-table).
@@ -6130,7 +6306,7 @@ if (typeof window !== 'undefined' && window.__ic_test_enabled) {
             panY,
             cropMode: _crop__WEBPACK_IMPORTED_MODULE_0__.cropMode,
             cropRect: _crop__WEBPACK_IMPORTED_MODULE_0__.cropRect ? { ..._crop__WEBPACK_IMPORTED_MODULE_0__.cropRect } : null,
-            winners: Array.from(model.winners, ([t, o]) => [t, (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.toDisplay)(o, model.order)]),
+            winners: Array.from(model.winners, ([t, o]) => [t, (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.toDisplay)(o, model.order)]),
             votingEnabled,
             deleteUnit,
             pptxBusy,
@@ -6174,6 +6350,11 @@ function setupEventListeners() {
             modalitySelectorEl.scrollLeft = scrolled;
             scrollCarouselToCurrentColumn();
         },
+        // Only the touch layout pinches the row (docs/pointer-input.md: row-pinch-never-reorders).
+        ...(touchUi ? {
+            onPinchStart: () => { pinchLimit0 = labelLimit; },
+            onPinch: (scale) => setLabelLimit((0,_pillLabel__WEBPACK_IMPORTED_MODULE_12__.pinchedLimit)(pinchLimit0, scale, longestName())),
+        } : {}),
     });
     // A discarded page gets no unload event, so a hide is the last chance to write (docs/standalone.md, "The view survives a reload").
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden')
@@ -6263,7 +6444,7 @@ function setupEventListeners() {
         // Original space: the wire is always the original index (docs/tuple-matching.md: wire-index-is-original).
         const winnerModalityIndices = [];
         for (let i = 0; i < model.tuples.length; i++) {
-            const t = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asTuple)(i);
+            const t = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.asTuple)(i);
             if (model.winners.has(t)) {
                 tupleIndices.push(t);
                 winnerModalityIndices.push(model.winners.get(t) ?? null);
@@ -6272,7 +6453,7 @@ function setupEventListeners() {
         if (tupleIndices.length === 0) {
             // No votes: export the whole view, null winner per tuple (docs/crop-and-pptx.md).
             for (let i = 0; i < model.tuples.length; i++) {
-                tupleIndices.push((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asTuple)(i));
+                tupleIndices.push((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.asTuple)(i));
                 winnerModalityIndices.push(null);
             }
         }
@@ -6289,7 +6470,7 @@ function deleteCurrent() {
         vscode.postMessage({
             type: 'deleteImage',
             tupleIndex: currentTupleIndex,
-            modalityIndex: (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.toOriginal)(currentModalityIndex, model.order),
+            modalityIndex: (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.toOriginal)(currentModalityIndex, model.order),
         });
         return;
     }
@@ -6309,7 +6490,7 @@ function deleteTargetReadOnly() {
     if (!tuple)
         return false;
     if (deleteUnit === 'image')
-        return tuple.images[(0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.toOriginal)(currentModalityIndex, model.order)]?.readOnly === true;
+        return tuple.images[(0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.toOriginal)(currentModalityIndex, model.order)]?.readOnly === true;
     return tuple.images.some(img => img.name !== '' && img.readOnly === true);
 }
 /** Grey the Delete button while its target is read-only; re-run on navigation and every structural change (docs/standalone.md: published-originals-never-written). */
@@ -6446,12 +6627,12 @@ window.addEventListener('message', (event) => {
     }
 });
 function handleWinnerUpdated(message) {
-    model = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.winnerSet)(model, message.tupleIndex, message.modalityIndex);
+    model = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.winnerSet)(model, message.tupleIndex, message.modalityIndex);
     updateCarouselWinners();
     updateModalitySelector();
 }
 function handleWinnersReset(message) {
-    model = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.winnersReset)(model, message.winners);
+    model = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.winnersReset)(model, message.winners);
     updateCarouselWinners();
     updateModalitySelector();
 }
@@ -6463,14 +6644,14 @@ function handleInit(message) {
     applyCapabilitiesToHelp();
     applyDeleteUnitToAffordances();
     // Reset all state for new comparison
-    model = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.modelFromInit)(message);
+    model = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.modelFromInit)(message);
     labelsExplicit = message.labelsExplicit;
     config = message.config;
     votingEnabled = message.votingEnabled;
     applyHostAffordances();
-    currentTupleIndex = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asTuple)(0);
-    currentModalityIndex = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asDisplay)(0);
-    previousModalityIndex = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asDisplay)(0);
+    currentTupleIndex = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.asTuple)(0);
+    currentModalityIndex = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.asDisplay)(0);
+    previousModalityIndex = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.asDisplay)(0);
     images = [];
     loadedTuples.clear();
     thumbnailUrls.clear();
@@ -6503,7 +6684,7 @@ function handleInit(message) {
         fitStripToViewer();
     // Pills are created here once; loadTuple only updates them (rebuild per keystroke stalled the carousel).
     buildModalitySelector();
-    loadTuple((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asTuple)(0));
+    loadTuple((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.asTuple)(0));
     loadingEl.classList.add('hidden');
     viewerEl.classList.add('active');
     infoEl.classList.remove('hidden');
@@ -6524,15 +6705,15 @@ function restoreView() {
     if (saved === undefined || saved === null)
         return;
     // Names in, indices out: nothing below sees the saved view itself (docs/standalone.md: view-restored-by-name).
-    const plan = (0,_viewState__WEBPACK_IMPORTED_MODULE_12__.planRestore)(saved, model.modalities.map(r => r.name), model.tuples.map(t => t.name));
+    const plan = (0,_viewState__WEBPACK_IMPORTED_MODULE_14__.planRestore)(saved, model.modalities.map(r => r.name), model.tuples.map(t => t.name));
     // Each slot through moveModality's remap, the row and the strip rebuilt once for the whole order.
-    if (plan.order.map((o, d) => moveModality(model.order.indexOf((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asOriginal)(o)), d, false)).some(Boolean))
+    if (plan.order.map((o, d) => moveModality(model.order.indexOf((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.asOriginal)(o)), d, false)).some(Boolean))
         rebuildAfterMove();
     for (const o of plan.hidden)
         runMenuAction('toggleHidden', { section: 'pill', tupleIndex: currentTupleIndex, modalityIndex: o });
-    const display = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.toDisplay)((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asOriginal)(plan.modality), model.order);
+    const display = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.toDisplay)((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.asOriginal)(plan.modality), model.order);
     if (plan.tuple !== currentTupleIndex || display !== currentModalityIndex)
-        goToTupleAndModality((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asTuple)(plan.tuple), display);
+        goToTupleAndModality((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.asTuple)(plan.tuple), display);
     zoom = plan.zoom;
     panX = plan.panX;
     panY = plan.panY;
@@ -6546,7 +6727,7 @@ function saveView() {
     // No write without the host's word, nor before the one read (docs/standalone.md: view-kept-only-where-stated).
     if (!capabilities.restoresView || viewRestorePending)
         return;
-    vscode.setState((0,_viewState__WEBPACK_IMPORTED_MODULE_12__.buildSavedView)(model.order.map(o => model.modalities[o].name), (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.hiddenByDisplay)(model), model.tuples[currentTupleIndex]?.name ?? null, currentModalityIndex, zoom, panX, panY));
+    vscode.setState((0,_viewState__WEBPACK_IMPORTED_MODULE_14__.buildSavedView)(model.order.map(o => model.modalities[o].name), (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.hiddenByDisplay)(model), model.tuples[currentTupleIndex]?.name ?? null, currentModalityIndex, zoom, panX, panY));
 }
 /** Coalesces a burst of view changes (a pan, a drag) into one write within 250 ms of the first. */
 function scheduleViewSave() {
@@ -6585,7 +6766,7 @@ function handleThumbDecodeFailure(img) {
         return;
     }
     thumbRetried.add(key);
-    vscode.postMessage({ type: 'requestThumbnails', tupleIndices: [(0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asTuple)(parseInt(tuple, 10))] });
+    vscode.postMessage({ type: 'requestThumbnails', tupleIndices: [(0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.asTuple)(parseInt(tuple, 10))] });
 }
 function handleThumbnailError(message) {
     console.warn(`Thumbnail unavailable for ${message.tupleIndex}-${message.modalityIndex}: ${message.error}`);
@@ -6637,7 +6818,7 @@ function handleImage(message) {
         tupleImages[message.modalityIndex] = loadedImage;
         loadedTuples.set(message.tupleIndex, tupleImages);
         if (message.tupleIndex === currentTupleIndex) {
-            images = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.reorderImagesForDisplay)(tupleImages, model.order);
+            images = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.reorderImagesForDisplay)(tupleImages, model.order);
             render();
             const allLoaded = images.every(img => img !== undefined);
             if (allLoaded) {
@@ -6663,7 +6844,7 @@ function handleImage(message) {
         const onScreen = message.tupleIndex === currentTupleIndex &&
             model.order[currentModalityIndex] === message.modalityIndex;
         // forceReload is required: without it the retry is served the same cached, undecodable bytes.
-        requestSlot((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asTuple)(message.tupleIndex), (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asOriginal)(message.modalityIndex), onScreen ? 'visible' : 'sibling', true);
+        requestSlot((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.asTuple)(message.tupleIndex), (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.asOriginal)(message.modalityIndex), onScreen ? 'visible' : 'sibling', true);
     };
     img.src = blobUrl;
 }
@@ -6680,7 +6861,7 @@ function handleImageError(message) {
     tupleImages[message.modalityIndex] = { missing: true };
     loadedTuples.set(message.tupleIndex, tupleImages);
     if (message.tupleIndex === currentTupleIndex) {
-        images = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.reorderImagesForDisplay)(tupleImages, model.order);
+        images = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.reorderImagesForDisplay)(tupleImages, model.order);
         render();
         // A fully-loaded tuple (missing slots included) unblocks prefetch.
         const allLoaded = images.every(img => img !== undefined);
@@ -6730,12 +6911,12 @@ function handleFileDeleted(message) {
         thumb.classList.remove('placeholder');
     });
     if (message.tupleIndex === currentTupleIndex) {
-        images = tupleImages ? (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.reorderImagesForDisplay)(tupleImages, model.order) : [];
+        images = tupleImages ? (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.reorderImagesForDisplay)(tupleImages, model.order) : [];
         // If current modality was deleted, try to switch to another
         if (!images[currentModalityIndex] || images[currentModalityIndex].missing) {
             const availableIdx = images.findIndex(img => img && !img.missing);
             if (availableIdx >= 0) {
-                currentModalityIndex = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asDisplay)(availableIdx);
+                currentModalityIndex = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.asDisplay)(availableIdx);
             }
         }
         render();
@@ -6760,10 +6941,10 @@ function handleFileRestored(message) {
     }
     // If this is the current tuple, update display and request the restored image
     if (message.tupleIndex === currentTupleIndex) {
-        images = tupleImages ? (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.reorderImagesForDisplay)(tupleImages, model.order) : [];
+        images = tupleImages ? (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.reorderImagesForDisplay)(tupleImages, model.order) : [];
         render();
         // Request the image so it actually loads (instead of just showing spinner)
-        requestSlot((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asTuple)(message.tupleIndex), (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asOriginal)(message.modalityIndex), 'visible');
+        requestSlot((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.asTuple)(message.tupleIndex), (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.asOriginal)(message.modalityIndex), 'visible');
     }
 }
 /** Adopts a structural change: the slot caches and the selection follow its remap. */
@@ -6778,7 +6959,7 @@ function applyChange(change) {
             continue;
         const slots = [];
         imgs.forEach((img, o) => {
-            const o2 = remap.modality((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asOriginal)(o));
+            const o2 = remap.modality((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.asOriginal)(o));
             if (o2 !== null)
                 slots[o2] = img;
         });
@@ -6787,21 +6968,21 @@ function applyChange(change) {
     loadedTuples = shifted;
     // A slot the remap drops is nobody's, so the re-key revokes its url.
     thumbnailUrls.rekey((t, o) => {
-        const t2 = remap.tuple((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asTuple)(t));
-        const o2 = remap.modality((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asOriginal)(o));
+        const t2 = remap.tuple((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.asTuple)(t));
+        const o2 = remap.modality((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.asOriginal)(o));
         return t2 === null || o2 === null ? null : `${t2}-${o2}`;
     });
     // The viewed and peeked modalities are display indices of the old order; one whose column is gone falls back to the first.
-    currentModalityIndex = remap.display(currentModalityIndex) ?? (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asDisplay)(0);
-    previousModalityIndex = remap.display(previousModalityIndex) ?? (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asDisplay)(0);
+    currentModalityIndex = remap.display(currentModalityIndex) ?? (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.asDisplay)(0);
+    previousModalityIndex = remap.display(previousModalityIndex) ?? (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.asDisplay)(0);
 }
 function handleTupleDeleted(message) {
     // decodeRetried is index-keyed and a removal shifts every later index; clearing is cheaper than re-indexing.
     decodeRetried.clear();
     requestedSlots.clear(); // same index-shift reason: a stale mark would suppress the slot's re-request
-    applyChange((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.tupleRemoved)(model, message.tupleIndex));
+    applyChange((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.tupleRemoved)(model, message.tupleIndex));
     if (currentTupleIndex >= model.tuples.length) {
-        currentTupleIndex = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asTuple)(Math.max(0, model.tuples.length - 1));
+        currentTupleIndex = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.asTuple)(Math.max(0, model.tuples.length - 1));
     }
     else if (currentTupleIndex > message.tupleIndex) {
         currentTupleIndex--;
@@ -6817,7 +6998,7 @@ function handleTupleAdded(message) {
     // decodeRetried is index-keyed and an insertion shifts every later index; clearing is cheaper than re-indexing.
     decodeRetried.clear();
     requestedSlots.clear(); // same index-shift reason: a stale mark would suppress the slot's re-request
-    applyChange((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.tupleAdded)(model, message.tupleIndex, message.tuple));
+    applyChange((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.tupleAdded)(model, message.tupleIndex, message.tuple));
     // The >= guard mirrors the extension side (docs/file-watching.md: mutation-never-strands-view).
     if (currentTupleIndex >= message.tupleIndex) {
         currentTupleIndex++;
@@ -6831,14 +7012,14 @@ function handleTupleAdded(message) {
     vscode.postMessage({ type: 'requestThumbnails', tupleIndices: [message.tupleIndex] });
     // The increment above aimed past the only row there is; the returning content takes the view.
     if (wasEmpty) {
-        currentTupleIndex = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asTuple)(0);
+        currentTupleIndex = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.asTuple)(0);
         loadTuple(currentTupleIndex);
     }
 }
 function handleModalityAdded(message) {
     // A column arriving into a comparison with none becomes the view, as a row does (docs/loading-architecture.md: empty-comparison-is-terminal).
     const hadNoColumns = model.modalities.length === 0;
-    applyChange((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.modalityAdded)(model, message));
+    applyChange((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.modalityAdded)(model, message));
     images = [];
     // Index-keyed and every modality index just shifted; a stale bit would cost a slot its one retry.
     decodeRetried.clear();
@@ -6855,15 +7036,15 @@ function handleModalityAdded(message) {
     });
     // The shift above aimed past the only column there is; the returning content takes the view.
     if (hadNoColumns) {
-        currentModalityIndex = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asDisplay)(0);
-        previousModalityIndex = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asDisplay)(0);
+        currentModalityIndex = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.asDisplay)(0);
+        previousModalityIndex = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.asDisplay)(0);
     }
     // The re-indexed cache serves every old slot; loadTuple requests only the new column's (docs/file-watching.md: mutation-never-strands-view).
     loadTuple(currentTupleIndex);
 }
 function handleModalityRemoved(message) {
     // applyChange carries the current and previous modality through the removal's display remap (docs/tuple-matching.md: rearrangement-survives-removal).
-    applyChange((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.modalityRemoved)(model, message.modalityIndex));
+    applyChange((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.modalityRemoved)(model, message.modalityIndex));
     images = [];
     // Index-keyed and every later modality index just shifted; a stale bit would cost a slot its one retry.
     decodeRetried.clear();
@@ -6932,7 +7113,7 @@ function loadTuple(index) {
     evictDistantWebviewTuples();
     // Reset to the target tuple's cache so no stale frame from the previous tuple can show.
     const cachedForIndex = loadedTuples.get(index);
-    images = cachedForIndex ? (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.reorderImagesForDisplay)(cachedForIndex, model.order) : new Array(model.order.length).fill(undefined);
+    images = cachedForIndex ? (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.reorderImagesForDisplay)(cachedForIndex, model.order) : new Array(model.order.length).fill(undefined);
     // Tell the extension immediately, so it can cancel stale loads.
     vscode.postMessage({
         type: 'setCurrentTuple',
@@ -6975,7 +7156,7 @@ function loadTuple(index) {
         return (0,_tupleLoadPlan__WEBPACK_IMPORTED_MODULE_3__.tupleArrivalPlan)({
             modalityOrder: model.order,
             currentDisplayIndex: currentModalityIndex,
-            isHidden: o => model.hidden.has((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asOriginal)(o)),
+            isHidden: o => model.hidden.has((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.asOriginal)(o)),
             isCached: o => !!have && have[o] !== undefined
         });
     };
@@ -6983,7 +7164,7 @@ function loadTuple(index) {
         if (currentTupleIndex !== index)
             return;
         for (const r of requests)
-            requestSlot(index, (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asOriginal)(r.modalityIndex), r.rank);
+            requestSlot(index, (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.asOriginal)(r.modalityIndex), r.rank);
     };
     // Leading-edge, not trailing: an isolated navigation must not pay 150ms (docs/loading-architecture.md: debounce-leading-edge).
     const now = Date.now();
@@ -7021,7 +7202,7 @@ function postCurrentModality(displayModalityIndex) {
     });
 }
 /** Every column report goes through this one gate, clicks and keys alike (docs/loading-architecture.md: picked-column-reports-itself). */
-const columnReport = new _tupleLoadPlan__WEBPACK_IMPORTED_MODULE_3__.ColumnReportGate({ setTimer: (run, ms) => window.setTimeout(run, ms), clearTimer: h => window.clearTimeout(h) }, d => postCurrentModality((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asDisplay)(d)));
+const columnReport = new _tupleLoadPlan__WEBPACK_IMPORTED_MODULE_3__.ColumnReportGate({ setTimer: (run, ms) => window.setTimeout(run, ms), clearTimer: h => window.clearTimeout(h) }, d => postCurrentModality((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.asDisplay)(d)));
 /** Reports the tuple as loaded *and* the strip as displayed — prefetch scopes its wave to the column on screen (docs/loading-architecture.md: prefetch-scoped-to-the-visible-column), the sweep aims its cross at it (docs/loading-architecture.md: sweep-cross-then-row-major). */
 function postTupleFullyLoaded(tupleIndex) {
     vscode.postMessage({
@@ -7067,7 +7248,7 @@ function showPreviewOrLoading(tupleIndex, displayModalityIndex) {
     else {
         // No thumbnail yet — a drawn placeholder beats a blank white canvas.
         drawCanvasNotice('Loading...');
-        const modalityName = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.modalityAt)(model, displayModalityIndex)?.name || 'Image';
+        const modalityName = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.modalityAt)(model, displayModalityIndex)?.name || 'Image';
         updateStatus(`${modalityName}: Loading...`, `Zoom: ${zoom.toFixed(1)}x`, tupleIndex);
     }
     imageLoaderEl.classList.add('active');
@@ -7165,7 +7346,7 @@ function toggleWinner(tupleIndex, displayModalityIndex) {
     // The extension's modalities array is in original order, not display order.
     const originalModalityIndex = model.order[displayModalityIndex];
     if (model.winners.get(tupleIndex) === originalModalityIndex) {
-        model = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.winnerSet)(model, tupleIndex, null);
+        model = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.winnerSet)(model, tupleIndex, null);
         vscode.postMessage({
             type: 'setWinner',
             tupleIndex,
@@ -7173,7 +7354,7 @@ function toggleWinner(tupleIndex, displayModalityIndex) {
         });
     }
     else {
-        model = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.winnerSet)(model, tupleIndex, originalModalityIndex);
+        model = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.winnerSet)(model, tupleIndex, originalModalityIndex);
         vscode.postMessage({
             type: 'setWinner',
             tupleIndex,
@@ -7365,7 +7546,7 @@ function carouselTileFor(tupleIndex, originalModalityIndex) {
     const rowSlot = tupleIndex % pool;
     if (carouselRowBound[rowSlot] !== tupleIndex)
         return null;
-    const displayIdx = model.order.indexOf((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asOriginal)(originalModalityIndex));
+    const displayIdx = model.order.indexOf((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.asOriginal)(originalModalityIndex));
     if (displayIdx < 0)
         return null;
     const parts = rowParts.get(carouselRowPool[rowSlot]);
@@ -7447,7 +7628,7 @@ function bindCarouselRow(el, tupleIdx, win) {
             parts.colBound[slot] = -1;
         }
     }
-    const winnerIdx = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.winnerAt)(model, (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asTuple)(tupleIdx));
+    const winnerIdx = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.winnerAt)(model, (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.asTuple)(tupleIdx));
     const pitch = carouselColumnPitch();
     for (let displayIdx = first; displayIdx <= last; displayIdx++) {
         // The ring mapping itself (docs/loading-architecture.md: columns-virtualize-like-rows).
@@ -7526,11 +7707,11 @@ function handleCarouselClick(e) {
     const row = target.closest('.carousel-row');
     if (!row?.dataset.tupleIndex)
         return;
-    const tupleIdx = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asTuple)(parseInt(row.dataset.tupleIndex, 10));
+    const tupleIdx = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.asTuple)(parseInt(row.dataset.tupleIndex, 10));
     const circle = target.closest('.winner-circle');
     if (circle) {
         const cImg = circle.parentElement?.querySelector('.carousel-thumb');
-        toggleWinner(tupleIdx, (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asDisplay)(parseInt(cImg?.dataset.displayIndex ?? '0', 10)));
+        toggleWinner(tupleIdx, (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.asDisplay)(parseInt(cImg?.dataset.displayIndex ?? '0', 10)));
         return;
     }
     const img = target.closest('.carousel-thumb');
@@ -7538,7 +7719,7 @@ function handleCarouselClick(e) {
         // Every materialized thumb is stamped at bind and buildCarousel() resets the pool on a column-count change, so this is total for what is on screen; a silent 0 here is the column-0 aim bug (docs/loading-architecture.md: picked-column-reports-itself).
         const clicked = parseInt(img.dataset.displayIndex ?? '', 10);
         if (Number.isInteger(clicked))
-            goToTupleAndModality(tupleIdx, (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asDisplay)(clicked));
+            goToTupleAndModality(tupleIdx, (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.asDisplay)(clicked));
         return;
     }
     if (tupleIdx !== currentTupleIndex)
@@ -7624,15 +7805,15 @@ function hidePillTooltip() {
     pillTooltipEl.classList.remove('visible');
 }
 let copyToastTimer;
-function showCopyToast(text) {
-    renderToast(text, 'info', undefined);
+function showCopyToast(text, untilReplaced = false) {
+    renderToast(text, 'info', undefined, untilReplaced);
 }
 /** A host event, worded and capability-gated by the shared channel — never by the caller (docs/standalone.md: affordances-rendered-by-the-webview). */
 function showNotice(event) {
     const notice = (0,_noticeChannel__WEBPACK_IMPORTED_MODULE_7__.buildNotice)(event, capabilities);
     renderToast(notice.text, notice.tone, notice.action);
 }
-function renderToast(text, tone, action) {
+function renderToast(text, tone, action, untilReplaced = false) {
     copyToastEl.textContent = text;
     copyToastEl.classList.toggle('error', tone === 'error');
     copyToastEl.classList.toggle('has-action', !!action);
@@ -7650,7 +7831,7 @@ function renderToast(text, tone, action) {
     if (copyToastTimer !== undefined)
         clearTimeout(copyToastTimer);
     // An offered action needs long enough to be clicked; a bare toast does not.
-    copyToastTimer = setTimeout(hideToast, action ? 8000 : 1400);
+    copyToastTimer = untilReplaced ? undefined : setTimeout(hideToast, action ? 8000 : 1400);
 }
 /** `has-action` goes with `visible`: a faded toast that kept it stayed a transparent click-eater over the viewer. */
 function hideToast() {
@@ -7661,12 +7842,6 @@ function applyCapabilitiesToHelp() {
     helpContextMenuItemsEl.textContent = (0,_contextMenuModel__WEBPACK_IMPORTED_MODULE_5__.contextMenuHelpText)(capabilities);
     helpRowSaveSessionEl.hidden = !capabilities.saveSessionAs;
 }
-// Truncates auto-derived directory names, which would otherwise blow out the status bar.
-function pillLabel(name) {
-    if (labelsExplicit || name.length <= 20)
-        return name;
-    return name.slice(0, 19) + '\u2026';
-}
 function buildModalitySelector() {
     // The hovered pill is about to be destroyed, and a removed element never gets mouseleave.
     hidePillTooltip();
@@ -7675,15 +7850,15 @@ function buildModalitySelector() {
     // Each pill shows the record its display position names.
     for (let displayIdx = 0; displayIdx < model.order.length; displayIdx++) {
         const btn = document.createElement('button');
-        const record = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.modalityAt)(model, displayIdx);
+        const record = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.modalityAt)(model, displayIdx);
         btn.className = 'modality-btn';
-        btn.textContent = pillLabel(record.name);
+        btn.textContent = (0,_pillLabel__WEBPACK_IMPORTED_MODULE_12__.pillLabel)(record.name, labelLimit, labelsExplicit); // (docs/pointer-input.md: session-labels-shown-in-full)
         btn.style.background = record.color;
         btn.dataset.displayIndex = String(displayIdx);
         btn.addEventListener('click', () => {
             if (currentModalityIndex !== displayIdx) {
                 previousModalityIndex = currentModalityIndex;
-                currentModalityIndex = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asDisplay)(displayIdx);
+                currentModalityIndex = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.asDisplay)(displayIdx);
                 render();
                 centreOnCurrentModality();
                 columnReport.picked(currentModalityIndex);
@@ -7699,7 +7874,7 @@ modalitySelectorEl.addEventListener('mouseover', (e) => {
     if (!btn)
         return;
     const displayIdx = parseInt(btn.dataset.displayIndex || '0', 10);
-    showPillTooltip((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.modalityAt)(model, displayIdx)?.path ?? '', btn);
+    showPillTooltip((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.modalityAt)(model, displayIdx)?.path ?? '', btn);
 });
 modalitySelectorEl.addEventListener('mouseout', (e) => {
     const to = e.relatedTarget;
@@ -7735,7 +7910,7 @@ function runMenuAction(action, target) {
             copyCurrentImage();
             break;
         case 'toggleHidden': {
-            model = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.hiddenToggled)(model, (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asOriginal)(target.modalityIndex));
+            model = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.hiddenToggled)(model, (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.asOriginal)(target.modalityIndex));
             updateModalitySelector();
             break;
         }
@@ -7749,7 +7924,7 @@ function updateModalitySelector() {
     const winCounts = new Array(model.modalities.length).fill(0);
     if (votingEnabled) {
         for (const o of model.winners.values()) {
-            const modalityIdx = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.toDisplay)(o, model.order);
+            const modalityIdx = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.toDisplay)(o, model.order);
             if (modalityIdx >= 0 && modalityIdx < winCounts.length) {
                 winCounts[modalityIdx]++;
             }
@@ -7770,7 +7945,7 @@ function updateModalitySelector() {
             btn.classList.add('inactive');
         }
         // Written only when it changed: replacing the text node on every render repainted the pill mid-transition, which is what read as flicker (docs/loading-architecture.md: selection-centres-on-navigation).
-        const truncName = pillLabel((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.modalityAt)(model, displayIdx).name);
+        const truncName = (0,_pillLabel__WEBPACK_IMPORTED_MODULE_12__.pillLabel)((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.modalityAt)(model, displayIdx).name, labelLimit, labelsExplicit); // (docs/pointer-input.md: session-labels-shown-in-full)
         const label = votingEnabled && winCounts[displayIdx] > 0 ? `${truncName} (${winCounts[displayIdx]})` : truncName;
         if (btn.textContent !== label)
             btn.textContent = label;
@@ -7782,7 +7957,7 @@ function moveCurrentModality(direction) {
 }
 /** Move the modality at display `currentPos` to `newPos`, the ones between closing up; `[`/`]` and a pill drop both land here (docs/pointer-input.md: reorder-is-one-move). */
 function moveModality(currentPos, newPos, rebuild = true) {
-    const change = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.modalityMoved)(model, currentPos, newPos);
+    const change = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.modalityMoved)(model, currentPos, newPos);
     if (!change)
         return false;
     applyChange(change);
@@ -7830,7 +8005,7 @@ function render() {
     // Re-derive from the cache; module-level `images` holds a previous tuple's frames (docs/loading-architecture.md: render-from-loaded-tuples).
     const cached = loadedTuples.get(currentTupleIndex);
     images = cached && cached.length > 0
-        ? (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.reorderImagesForDisplay)(cached, model.order)
+        ? (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.reorderImagesForDisplay)(cached, model.order)
         : new Array(model.order.length).fill(undefined);
     const currentImage = images[currentModalityIndex];
     // Updated even when showing a preview. No centering: render() is a paint path, and a re-center here would fight the user's scroll and override the resize anchor (docs/loading-architecture.md: selection-centres-on-navigation).
@@ -7844,7 +8019,7 @@ function render() {
             drawCanvasNotice('Image not available');
             canvasEl.classList.remove('preview');
             imageLoaderEl.classList.remove('active');
-            const modalityName = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.modalityAt)(model, currentModalityIndex)?.name || 'Image';
+            const modalityName = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.modalityAt)(model, currentModalityIndex)?.name || 'Image';
             updateStatus(`${modalityName}: not available`, `Zoom: ${zoom.toFixed(1)}x`, currentTupleIndex);
         }
         else {
@@ -7917,10 +8092,10 @@ function renderThumbnail(img, imgW, imgH, viewerW, viewerH, baseScale) {
 // Event handlers
 /** ←/→ and a sideways swipe. Cycling skips hidden pills; click and digit jump still reach them (docs/session-files.md: hidden-is-presentation-only). */
 function stepModality(dir) {
-    const target = (0,_modalityVisibility__WEBPACK_IMPORTED_MODULE_1__.nextVisibleModality)(currentModalityIndex, dir, (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.hiddenByDisplay)(model));
+    const target = (0,_modalityVisibility__WEBPACK_IMPORTED_MODULE_1__.nextVisibleModality)(currentModalityIndex, dir, (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.hiddenByDisplay)(model));
     if (target !== currentModalityIndex) {
         previousModalityIndex = currentModalityIndex;
-        currentModalityIndex = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asDisplay)(target);
+        currentModalityIndex = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.asDisplay)(target);
         render();
         centreOnCurrentModality();
         columnReport.keyed(currentModalityIndex);
@@ -7951,11 +8126,23 @@ function swapWithPrevious() {
     render();
     centreOnCurrentModality();
 }
-/** The touch layout: its class, the ▦ strip and the gestures, each mapped onto an action a key already takes (docs/pointer-input.md: gestures-load-nothing). */
+/** The file name in full, above the bar, centred on the name and kept inside the viewport. */
+function showNameTooltip() {
+    nameTooltipEl.textContent = statusNameEl.textContent ?? '';
+    // Measured at the origin, so the last position cannot narrow or wrap it.
+    nameTooltipEl.style.left = nameTooltipEl.style.top = '0px';
+    nameTooltipEl.classList.add('visible');
+    const bar = infoEl.getBoundingClientRect(), name = statusNameEl.getBoundingClientRect(), tip = nameTooltipEl.getBoundingClientRect();
+    nameTooltipEl.style.left = `${Math.max(4, Math.min(window.innerWidth - tip.width - 4, name.left + name.width / 2 - tip.width / 2))}px`;
+    nameTooltipEl.style.top = `${Math.max(4, bar.top - tip.height - 6)}px`;
+}
+/** The touch layout: its class, the ▦ strip and the gestures; an image or strip gesture calls the action its key calls, and the file-name hold changes only what the bar shows (docs/pointer-input.md: gestures-load-nothing). */
 function setupTouch() {
     document.body.classList.add('touch-ui');
     viewerEl.classList.toggle('strip-closed', stripClosed);
     stripBtn.addEventListener('click', toggleStrip);
+    copyBtn.addEventListener('click', copyImageInsideTap);
+    (0,_touchInput__WEBPACK_IMPORTED_MODULE_11__.installHold)(statusNameEl, showNameTooltip, () => nameTooltipEl.classList.remove('visible'));
     window.addEventListener('resize', () => { if (!stripClosed)
         fitStripToViewer(); });
     // A tile tap navigates first (the strip's own listener), then the picker gets out of the way.
@@ -7975,7 +8162,7 @@ function setupTouch() {
         stepTuple: (dir) => {
             const next = currentTupleIndex + dir;
             if (isMultiTupleMode && next >= 0 && next < model.tuples.length)
-                loadTuple((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asTuple)(next));
+                loadTuple((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.asTuple)(next));
         },
         flipStart: () => {
             if (!images.length || previousModalityIndex === currentModalityIndex)
@@ -8089,13 +8276,13 @@ function handleKeyDown(e) {
         case 'ArrowUp':
             e.preventDefault();
             if (isMultiTupleMode && currentTupleIndex > 0) {
-                loadTuple((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asTuple)(currentTupleIndex - 1));
+                loadTuple((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.asTuple)(currentTupleIndex - 1));
             }
             break;
         case 'ArrowDown':
             e.preventDefault();
             if (isMultiTupleMode && currentTupleIndex < model.tuples.length - 1) {
-                loadTuple((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asTuple)(currentTupleIndex + 1));
+                loadTuple((0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.asTuple)(currentTupleIndex + 1));
             }
             break;
         case 'Digit1':
@@ -8111,7 +8298,7 @@ function handleKeyDown(e) {
             const idx = parseInt(e.code.replace('Digit', ''), 10) - 1;
             if (idx < model.modalities.length && idx !== currentModalityIndex) {
                 previousModalityIndex = currentModalityIndex;
-                currentModalityIndex = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_13__.asDisplay)(idx);
+                currentModalityIndex = (0,_comparisonModel__WEBPACK_IMPORTED_MODULE_15__.asDisplay)(idx);
                 render();
                 centreOnCurrentModality();
                 columnReport.keyed(currentModalityIndex);
@@ -8198,45 +8385,78 @@ function handleMouseUp(e) {
     isDragging = false;
     viewerEl.classList.remove('dragging');
 }
-// Image copy must happen webview-side: vscode.env.clipboard is text-only, and the native webview menu cannot serialize a data-URL <img>.
-function copyCurrentImage() {
+/** The image on screen at full resolution on a canvas, or null (with the toast) when there is none. */
+function currentImageCanvas() {
     const currentImage = images[currentModalityIndex];
     if (!currentImage || currentImage.missing) {
         showCopyToast('No image to copy');
-        return;
+        return null;
     }
     const { img, width, height } = currentImage;
     const c = document.createElement('canvas');
     c.width = width;
     c.height = height;
     c.getContext('2d').drawImage(img, 0, 0);
+    return c;
+}
+// Image copy must happen webview-side: vscode.env.clipboard is text-only, and the native webview menu cannot serialize a data-URL <img>.
+function copyCurrentImage() {
+    const c = currentImageCanvas();
+    if (!c)
+        return;
+    const copy = startCopy();
     // PNG is the only image type Chromium's async clipboard accepts.
     c.toBlob((blob) => {
         if (!blob) {
-            showCopyToast('Copy failed');
+            copy.settle(false);
             return;
         }
-        writeImageToClipboard(blob);
+        writeImageToClipboard(blob, copy);
     }, 'image/png');
 }
-// Deferred-until-focus clipboard write; latest copy wins — see docs/testing.md "Findings", copy-image staleness.
-let pendingCopyBlob = null;
-function writeImageToClipboard(blob) {
+const nextCopy = (0,_imageClipboard__WEBPACK_IMPORTED_MODULE_13__.copySequence)();
+/** Shows "Copying…" until the copy settles; a run superseded by a newer copy settles silently (docs/pointer-input.md: latest-copy-wins). */
+function startCopy() {
+    const isCurrent = nextCopy();
+    showCopyToast('Copying…', true);
+    return { isCurrent, settle: (ok) => { if (isCurrent())
+            showCopyToast(ok ? 'Image copied' : 'Copy failed'); } };
+}
+// Deferred-until-focus clipboard write; a superseded blob is never written (docs/pointer-input.md: latest-copy-wins).
+let pendingCopy = null;
+function writeImageToClipboard(blob, copy) {
+    if (!copy.isCurrent())
+        return;
     // Chromium rejects clipboard.write from an unfocused document (the context-menu path), keeping stale content.
     if (!document.hasFocus()) {
-        if (pendingCopyBlob === null)
+        if (pendingCopy === null)
             window.addEventListener('focus', flushPendingCopy, { once: true });
-        pendingCopyBlob = blob;
+        pendingCopy = { blob, copy };
         return;
     }
-    pendingCopyBlob = null;
-    navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).then(() => showCopyToast('Image copied'), () => showCopyToast('Copy failed'));
+    pendingCopy = null;
+    navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).then(() => copy.settle(true), () => copy.settle(false));
+}
+// The touch copy button: no focus deferral and no wait for the encode, since WebKit refuses a write begun after the tap (docs/pointer-input.md: copy-writes-inside-the-tap).
+function copyImageInsideTap() {
+    const c = currentImageCanvas();
+    if (!c)
+        return;
+    const copy = startCopy();
+    const failed = () => copy.settle(false);
+    try {
+        // The PNG promise rejects if a newer copy started before its encode ended (docs/pointer-input.md: latest-copy-wins).
+        (0,_imageClipboard__WEBPACK_IMPORTED_MODULE_13__.copyCanvasNow)(c, navigator.clipboard, ClipboardItem, copy.isCurrent).then(() => copy.settle(true), failed);
+    }
+    catch {
+        failed();
+    }
 }
 function flushPendingCopy() {
-    const blob = pendingCopyBlob;
-    pendingCopyBlob = null;
-    if (blob)
-        writeImageToClipboard(blob);
+    const pending = pendingCopy;
+    pendingCopy = null;
+    if (pending)
+        writeImageToClipboard(pending.blob, pending.copy);
 }
 function handleCopyEvent(e) {
     // Only claim the copy when the user isn't copying selected text (e.g. from the status bar).
@@ -8280,8 +8500,14 @@ function queueCarouselWheel(delta) {
         applyCarouselOffset(carouselOffset + delta);
     });
 }
-/** Wheel over the pill strip scrolls it, but only while it actually overflows — otherwise it would swallow a scroll meant for something else. */
+/** Ctrl+wheel (a trackpad pinch too) over the pill strip resizes the names under the pointer, overflow or not, so the page never zooms here (docs/pointer-input.md, "How much of a name a pill shows"); a plain wheel scrolls the strip only while it overflows, so it never swallows a scroll meant for something else. */
 function handlePillWheel(e) {
+    if (e.ctrlKey) {
+        e.preventDefault();
+        const px = (0,_axisScroll__WEBPACK_IMPORTED_MODULE_8__.wheelPixels)(e.deltaY, e.deltaMode, modalitySelectorEl.clientHeight, modalitySelectorEl.clientWidth);
+        (0,_pillDrag__WEBPACK_IMPORTED_MODULE_10__.relabelUnder)(modalitySelectorEl, e.clientX, () => setLabelLimit((0,_pillLabel__WEBPACK_IMPORTED_MODULE_12__.wheeledLimit)(labelLimit, px, longestName())));
+        return;
+    }
     if (modalitySelectorEl.scrollWidth <= modalitySelectorEl.clientWidth)
         return;
     e.preventDefault();
